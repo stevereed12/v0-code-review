@@ -6,7 +6,7 @@ import { morningEditionSchema, type MorningEdition } from "@/lib/morning-edition
 
 const active = (status: string | null | undefined) => status === "active" || status === "trialing"
 
-export async function requireMorningMembership(next: "/dashboard/morning-edition" | "/dashboard/rocket-board") {
+export async function requireMorningMembership(next: "/dashboard/morning-edition" | "/dashboard/rocket-board" | "/dashboard/asymmetry") {
   const auth = await createClient()
   const { data: { user }, error } = await auth.auth.getUser()
   if (error || !user) redirect(`/auth/login?next=${encodeURIComponent(next)}`)
