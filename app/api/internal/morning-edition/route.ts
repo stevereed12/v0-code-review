@@ -1,6 +1,8 @@
 import { createAdminClient } from "@/lib/supabase/admin"
 import { ingestMorningEdition } from "@/lib/morning-ingest"
 
+import { verifyPublishedEdition } from "@/lib/morning-readback"
+
 export const runtime = "nodejs"
 
 export async function POST(request: Request) {
@@ -18,6 +20,17 @@ export async function POST(request: Request) {
         .eq("edition_id", editionId).maybeSingle()
       if (error) throw error
       return data?.content_sha256 as string | undefined
+    },
+  })
+}
+
+export async function GET(request: Request) {
+  return verifyPublishedEdition(request, {
+    secret: process.env.WHITE80_MORNING_PUBLISH_SECRET,
+    read: async (id) => {
+      const { data, error } = await createAdminClient().from("white80_morning_editions").select("content").eq("edition_id", id).maybeSingle()
+      if (error) throw error
+      return data?.content ?? null
     },
   })
 }
