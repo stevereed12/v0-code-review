@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { ChevronDown } from "lucide-react"
-import type { MemberRocket, PublicRocket } from "@/lib/rocket-board"
+import type { MemberRocket, RocketRow } from "@/lib/rocket-board"
 
 const localTime = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit", timeZoneName: "short" })
 const dateLabel = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric" })
@@ -36,7 +36,7 @@ function MembershipDetails({ rocket }: { rocket: MemberRocket }) {
   </div>
 }
 
-export function RocketRows({ rockets }: { rockets: (PublicRocket | MemberRocket)[] }) {
+export function RocketRows({ rockets }: { rockets: (RocketRow | MemberRocket)[] }) {
   if (!rockets.length) return <p className="rounded-xl border border-border bg-card p-5 text-sm text-foreground/75">No tickers met the criteria for this view.</p>
   return <div className="space-y-3">
     {rockets.map((r, index) =>

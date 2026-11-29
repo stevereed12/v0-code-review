@@ -1,26 +1,10 @@
-# Rocket Board
+# Rocket Board — Pro-only product policy
 
-- `/rocket-board` is the public entry point, with five ranked rows, expanders,
-  methodology and the existing White80 signup link. Board copy and factor points
-  come from the same saved edition as the newsletter. The public projection omits
-  quote values, share counts, evidence identifiers, source URLs and ranks beyond five.
-- `/dashboard/rocket-board` uses the same membership check as The Daily.
-  The full saved shortlist adds quote timestamps, source links, direction filters
-  and the five most recent compatible saved editions. Missing historical ranks
-  display as unranked, never as zero. Archived editions use `?date=YYYY-MM-DD`.
-- With no live distribution configured, both modes display clearly labeled
-  fictional examples. No OpenAI key is required to build or preview the site.
-  An edition without narration still shows observed score inputs.
-- When the daily publisher is verified, set `WHITE80_ROCKET_BOARD_LIVE=1`
-  only for environments whose data use is covered by the project's Massive
-  agreement, including derived public scores and member quote displays.
-  The default is sample mode. See Massive's
-  [market data redistribution guidance](https://massive.com/knowledge-base/article/how-can-i-redistribute-massives-market-data).
-- Tape Activity v0 is the current morning ranking. It uses the magnitude of
-  relative movement versus SPY and the observed premarket share count, weighted
-  equally. It is not a calibrated Rocket Score, return forecast, or an options signal.
-  Additional inputs for the full methodology belong in the shared worker, not in
-  a second data pull or model call from the site.
-- When moving from preview to launch, link the public route from the marketing
-  homepage and sitemap in the SEO rollout, and verify member authorization,
-  provider coverage and archive dates against at least two real editions.
+White80 builds one complete intelligence product per feature. No free tier, public top-five board, or artificially reduced feature set. Membership packaging, price, trials and entitlements are separate decisions. Existing access checks and billing remain unchanged.
+
+- `/rocket-board` redirects to `/dashboard/rocket-board`; the public entry reads no edition and renders no research or sample data.
+- The dashboard uses the existing membership check before reading data. All ranked candidates, bull/bear commentary, factor points, quote timestamps, sources, direction filters and five recent compatible editions are available to authorized members. Missing historical ranks are unranked, not zero.
+- The protected board shows labeled fictional examples until live distribution is enabled. No OpenAI key is needed to build. The live board reads the same saved edition as The Daily, with no additional model or market-data calls.
+- Enable `WHITE80_ROCKET_BOARD_LIVE=1` only after verifying the daily publisher and the project's Massive agreement for member display. The current two-factor Tape Activity v0 methodology is provisional, not a return forecast. The complete Rocket Score requires additional verified inputs in the shared worker.
+- Apply the Pro-first policy to The Daily, Asymmetry Index, Track Record and Ticker Intelligence. Public marketing and SEO may describe products without releasing premium research. Review the separately proposed free newsletter signup and public research samples in PR #11 before merging that work.
+- Before launch, verify signed-out redirects, nonmember denial, authorized member access, provider coverage and archive dates against real editions. No pricing or subscription changes in this PR.

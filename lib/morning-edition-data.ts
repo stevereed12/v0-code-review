@@ -45,7 +45,7 @@ export async function getRocketHistory(admin: Admin, date: string): Promise<Morn
   })
 }
 
-// A new public display of Massive-based analytics follows the plan's licensed scope.
+// Member display of Massive-based analytics follows the plan's licensed scope.
 // This flag is for Rocket Board screens only and does not control newsletter delivery.
 export function rocketLiveEnabled(): boolean {
   return process.env.WHITE80_ROCKET_BOARD_LIVE === "1"

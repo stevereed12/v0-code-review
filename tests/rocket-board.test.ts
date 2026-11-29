@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
-import { memberBoard, parseDirection, parseSession, publicBoard, sampleBoard } from "../lib/rocket-board"
+import { memberBoard, parseDirection, parseSession, sampleBoard } from "../lib/rocket-board"
 import { morningEditionSchema } from "../lib/morning-edition"
 
 const fixture = morningEditionSchema.parse(JSON.parse(readFileSync("tests/fixtures/morning-edition.json", "utf8")))
@@ -10,7 +10,7 @@ function asDate(date: string) {
   return { ...structuredClone(fixture), sessionDate: date, editionId: "white80-" + date }
 }
 
-test("public board sorts the edition and releases only top-five projected fields", () => {
+test("Pro board includes every candidate in original rank order", () => {
   const edition = asDate(fixture.sessionDate)
   edition.rocketPreview.candidates = Array.from({ length: 8 }, (_, i) => {
     const ticker = "TEST-" + i
@@ -18,13 +18,22 @@ test("public board sorts the edition and releases only top-five projected fields
       factors: [{ name: "Test move", points: 30, max: 50 }, { name: "Test volume", points: 20 + i, max: 50 }],
       commentary: { ...candidate.commentary!, ticker, evidenceIds: ["secret-fixture"] } }
   })
-  const top = publicBoard(edition)
-  assert.equal(top.sessionDate, "2026-11-27")
-  assert.deepEqual(top.rockets.map((r) => r.ticker), ["TEST-7", "TEST-6", "TEST-5", "TEST-4", "TEST-3"])
-  assert.deepEqual(top.rockets.map((r) => r.rank), [1, 2, 3, 4, 5])
-  assert.deepEqual(Object.keys(top.rockets[0]).sort(), ["commentary", "direction", "factors", "rank", "score", "ticker"])
-  assert.ok(!JSON.stringify(top).includes("secret-fixture"))
-  assert.equal(top.rockets[0].commentary?.bullCase, candidate.commentary?.bullCase)
+  const full = memberBoard(edition, [], "all")
+  assert.equal(full.sessionDate, "2026-11-27")
+  assert.deepEqual(full.rockets.map((r) => r.ticker), ["TEST-7", "TEST-6", "TEST-5", "TEST-4", "TEST-3", "TEST-2", "TEST-1", "TEST-0"])
+  assert.deepEqual(full.rockets.map((r) => r.rank), [1, 2, 3, 4, 5, 6, 7, 8])
+  assert.equal(full.rockets[0].quote.ticker, "TEST-7")
+  assert.equal(full.rockets[0].commentary?.bullCase, candidate.commentary?.bullCase)
+})
+
+test("the public entry redirects without reading or rendering research; dashboard gates data", () => {
+  const entry = readFileSync("app/rocket-board/page.tsx", "utf8")
+  assert.ok(entry.includes('redirect("/dashboard/rocket-board")'))
+  assert.doesNotMatch(entry, /getRocketEdition|createAdminClient|RocketRows|sampleBoard/)
+  const dashboard = readFileSync("app/dashboard/rocket-board/page.tsx", "utf8")
+  const gate = dashboard.indexOf('await requireMorningMembership("/dashboard/rocket-board")')
+  assert.ok(gate >= 0 && gate < dashboard.indexOf("await getRocketEdition("))
+  assert.ok(gate < dashboard.indexOf("await getRocketHistory("))
 })
 
 test("member filtering preserves overall rank, and evidence never crosses tickers", () => {

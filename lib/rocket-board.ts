@@ -6,7 +6,7 @@ type Direction = Candidate["direction"]
 export type BoardDirection = "all" | Direction
 type RocketCopy = Pick<NonNullable<Candidate["commentary"]>, "why" | "bullCase" | "bearCase">
 
-export interface PublicRocket {
+export interface RocketRow {
   rank: number
   ticker: string
   direction: Direction
@@ -15,20 +15,19 @@ export interface PublicRocket {
   commentary: RocketCopy | null
 }
 
-export interface MemberRocket extends PublicRocket {
+export interface MemberRocket extends RocketRow {
   quote: Candidate["quote"]
   sources: MorningEdition["evidence"]
   recent: { date: string; score: number | null; rank: number | null }[]
 }
 
-export interface PublicBoard {
+export interface SampleBoard {
   sessionDate: string | null
   methodology: string
-  status: "sample" | "published"
-  rockets: PublicRocket[]
+  status: "sample"
+  rockets: RocketRow[]
 }
 
-export const PUBLIC_LIMIT = 5
 export const MEMBER_HISTORY_LIMIT = 5
 const METHOD = "White80 Tape Activity v0"
 
@@ -48,17 +47,12 @@ function rank(edition: MorningEdition) {
     .map((row, index) => ({ row, rank: index + 1 }))
 }
 
-function asPublic({ row, rank }: { row: Candidate; rank: number }): PublicRocket {
+function asRocketRow({ row, rank }: { row: Candidate; rank: number }): RocketRow {
   const c = row.commentary
-  // Explicit allowlist. Never return the raw edition, raw quote or evidence IDs.
+  // Shared display fields; member rows add quotes, evidence and history.
   return { rank, ticker: row.ticker, direction: row.direction, score: row.score,
     factors: row.factors.map((f) => ({ name: f.name, points: f.points, max: f.max })),
     commentary: c ? { why: c.why, bullCase: c.bullCase, bearCase: c.bearCase } : null }
-}
-
-export function publicBoard(edition: MorningEdition): PublicBoard {
-  return { sessionDate: edition.sessionDate, methodology: edition.rocketPreview.methodology,
-    status: "published", rockets: rank(edition).slice(0, PUBLIC_LIMIT).map(asPublic) }
 }
 
 export function memberBoard(edition: MorningEdition, preceding: MorningEdition[], direction: BoardDirection) {
@@ -76,7 +70,7 @@ export function memberBoard(edition: MorningEdition, preceding: MorningEdition[]
         return source?.tickers.includes(row.ticker) && source.kind !== "quote" ? [source] : []
       })
       return {
-        ...asPublic({ row, rank: currentRank }),
+        ...asRocketRow({ row, rank: currentRank }),
         quote: row.quote,
         sources,
         recent: compatible.map(({ date, ranked }) => {
@@ -111,7 +105,7 @@ const sampleRows: { ticker: string; direction: Direction; move: number; activity
     bear: "A further pickup in selling would lend weight to the weakness." },
 ]
 
-export const sampleBoard: PublicBoard = {
+export const sampleBoard: SampleBoard = {
   status: "sample", sessionDate: null, methodology: METHOD,
   rockets: sampleRows.map((r, i) => ({
     rank: i + 1, ticker: r.ticker, direction: r.direction, score: r.move + r.activity,
