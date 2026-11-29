@@ -84,6 +84,6 @@ export const morningEditionSchema = z.object({
     x.scenarioResearch.every(s => x.tickerIntelligence.some(t => t.ticker === s.ticker && t.quote.price === s.referencePrice) &&
       [s.bull, s.base, s.bear].every(c => c.evidenceIds.every(id => x.evidence.some(e =>
         e.id === id && e.kind !== "quote" && e.tickers.includes(s.ticker) &&
-        (e.time.length === 10 ? e.time <= x.sessionDate : Date.parse(e.time) <= Date.parse(x.capturedAt))))))))
+        (e.time.length === 10 ? e.time <= x.sessionDate : Date.parse(e.time) <= Date.parse(x.capturedAt)))))))))
 
 export type MorningEdition = z.infer<typeof morningEditionSchema>
