@@ -38,7 +38,7 @@ export default async function RocketBoardMemberPage({ searchParams }: {
   return <main className="mx-auto max-w-5xl space-y-6 px-4 py-9 sm:px-8 sm:py-12">
     <nav className="flex flex-wrap justify-between gap-3 text-sm">
       <Link href={date ? `/dashboard/morning-edition?date=${date}` : "/dashboard/morning-edition"} className="text-foreground/75 hover:text-primary">← The Daily</Link>
-      <Link href="/dashboard" className="text-foreground/75 hover:text-primary">Dashboard ↗</Link>
+      <Link href={date ? `/dashboard/asymmetry?date=${date}` : "/dashboard/asymmetry"} className="text-foreground/75 hover:text-primary">Asymmetry Index ↗</Link>
     </nav>
     <header className="space-y-3 border-b border-border pb-5">
       <p className="font-mono text-xs uppercase tracking-widest text-primary">WHITE80 PRO · PREMARKET DESK</p>
