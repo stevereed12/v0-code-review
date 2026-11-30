@@ -1,4 +1,8 @@
 export const SITE_ORIGIN="https://www.white80.io"
+export const SPOTIFY_SHOW="https://open.spotify.com/show/4FeJKBVNZyDNOqZazV0AiD"
+export const X_HANDLE="whiteeightyy"
+export const X_PROFILE="https://x.com/"+X_HANDLE
+export function xCompose(text:string){const url=new URL("https://x.com/intent/post");url.searchParams.set("text",text);return url.href}
 export const sources=["x","linkedin","youtube","spotify","apple-podcasts","podcast","white80-email","creator","reddit"] as const
 export const campaigns=["first-100","the-tape-and-the-thesis","research-guide"] as const
 const mediums=["organic-social","podcast","email","partner"]
@@ -24,5 +28,5 @@ export function dailyDrafts(date:string){
  const n=Date.parse(date+"T12:00:00Z");if(!Number.isFinite(n))throw Error("Invalid date")
  const a=articles[((Math.floor(n/86400000)%articles.length)+articles.length)%articles.length]
  const path="/research/"+a.slug
- return [{time:"5:45 AM PT",channel:"X",body:a.description+" "+campaignLink(path,"x","research-guide")},{time:"8:00 AM PT",channel:"LinkedIn",body:a.sections[0][1]+" "+a.sections[2][1]+" Read the White80 research guide: "+campaignLink(path,"linkedin","research-guide")},{time:"1:30 PM PT",channel:"X",body:a.sections[3][1]+" "+campaignLink(path,"x","research-guide")},{time:"4:00 PM PT",channel:"Podcast / social",body:"The Tape & The Thesis: explore the research process behind White80. "+campaignLink("/the-tape-and-the-thesis","podcast","the-tape-and-the-thesis")}]
+ return [{time:"5:45 AM PT",channel:"X",body:a.description+" "+campaignLink(path,"x","research-guide")},{time:"8:00 AM PT",channel:"LinkedIn",body:a.sections[0][1]+" "+a.sections[2][1]+" Read the White80 research guide: "+campaignLink(path,"linkedin","research-guide")},{time:"1:30 PM PT",channel:"X",body:a.sections[3][1]+" "+campaignLink(path,"x","research-guide")},{time:"4:00 PM PT",channel:"Podcast / social",body:"Listen to The Tape & The Thesis on Spotify. Explore the podcast and the research process behind White80. "+campaignLink("/the-tape-and-the-thesis","podcast","the-tape-and-the-thesis")}]
 }
