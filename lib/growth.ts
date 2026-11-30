@@ -29,3 +29,32 @@ export function dailyDrafts(date:string){
  const path="/research/"+a.slug
  return [{time:"5:45 AM PT",channel:"X",body:a.description+" "+campaignLink(path,"x","research-guide")},{time:"8:00 AM PT",channel:"LinkedIn",body:a.sections[0][1]+" "+a.sections[2][1]+" Read the White80 research guide: "+campaignLink(path,"linkedin","research-guide")},{time:"1:30 PM PT",channel:"X",body:a.sections[3][1]+" "+campaignLink(path,"x","research-guide")},{time:"4:00 PM PT",channel:"Podcast / social",body:"The Tape & The Thesis: explore the research process behind White80. "+campaignLink("/the-tape-and-the-thesis","podcast","the-tape-and-the-thesis")}]
 }
+
+export const launchBio="Daily market intelligence. Source-linked research, bull & bear cases, and disciplined risk analysis. White80 Pro."
+export const launchPinnedPost="White80 Pro is a daily market research desk: source-linked intelligence, competing bull and bear cases, and tools to think clearly about risk. No personal API keys required. Explore White80: "+campaignLink("/","x","first-100")
+const xEditorial=[
+ {slug:"how-to-read-a-premarket-brief",am:"A headline is not a thesis. Start with the original release, identify what changed, and write down the uncertainty that remains.",pm:"Before the next market session, ask: what evidence would actually change my view? A thesis without an invalidation condition is difficult to test."},
+ {slug:"bull-bear-base-case",am:"The most useful bear case is one a serious skeptic would make, not a straw man. Write it before you get comfortable with the bull case.",pm:"Use the same time horizon in your bull, base and bear cases. Otherwise the outcomes are not directly comparable."},
+ {slug:"what-is-investment-asymmetry",am:"A hypothetical 40% upside and 10% downside gives a 4:1 reward-to-risk ratio. That ratio alone does not tell you the odds.",pm:"An attractive upside-to-downside ratio is not proof of a good opportunity. Stress-test the assumptions behind both numbers."},
+ {slug:"how-to-read-sec-filings",am:"An 8-K can disclose a material event. Read the actual filing and exhibits before drawing conclusions from the headline.",pm:"The risk factors in a filing are worth comparing against prior periods. What changed, and is that change material to your thesis?"},
+ {slug:"how-to-read-a-premarket-brief",am:"Price movement and its cause are different things. When the cause is unclear, label it unknown rather than inventing an explanation.",pm:"A useful research note distinguishes what happened, what it might mean, and what is still unknown. Keep those three things separate."},
+ {slug:"bull-bear-base-case",am:"If the only thing your bull and bear cases disagree on is the target price, revisit the actual business assumptions.",pm:"Demand, competition, margins and execution can all change a thesis. Name which assumption matters most before looking for more evidence."},
+ {slug:"what-is-investment-asymmetry",am:"A scenario is an assumption-driven outcome, not a prediction. The real downside can exceed your modeled bear case.",pm:"Change one assumption at a time when stress-testing a scenario. See which input has the biggest effect on your modeled risk and reward."},
+ {slug:"how-to-read-sec-filings",am:"10-K for annual disclosures. 10-Q for quarterly disclosures. 8-K for certain material events. Start with the source, not the commentary.",pm:"A filing can support several competing interpretations. Distinguish what management reported from the conclusions you draw."},
+ {slug:"how-to-read-a-premarket-brief",am:"A good premarket brief makes the upcoming economic releases and company disclosures easy to find. It does not pretend to know their outcomes.",pm:"When new evidence contradicts the morning thesis, updating the thesis is part of the process, not a failure of the process."},
+ {slug:"bull-bear-base-case",am:"The base case is a plausible middle path. It is not a guarantee, and the three scenarios do not define every possible outcome.",pm:"Write down the evidence that would weaken your preferred case. Revisit it rather than collecting only facts that agree with you."},
+ {slug:"what-is-investment-asymmetry",am:"Reward-to-risk calculations need a consistent reference price. Comparing examples built on different reference prices can be misleading.",pm:"A favorable scenario ratio says nothing about probability on its own. Keep the size of potential outcomes distinct from their likelihood."},
+ {slug:"how-to-read-sec-filings",am:"When comparing two quarterly filings, read the financial statements and management discussion together. Each provides context for the other.",pm:"Source dates matter. An old disclosure may still be useful context, but should not be presented as a new catalyst."},
+ {slug:"how-to-read-a-premarket-brief",am:"Start with the economic calendar and company announcements. Build a view around evidence, not the volume of commentary about it.",pm:"A research framework should be repeatable when conditions change. Record the observations, interpretations and unresolved questions separately."},
+ {slug:"bull-bear-base-case",am:"Competing scenarios are a way to organize uncertainty, not to eliminate it. Make the disagreement between cases explicit.",pm:"A useful invalidation condition is observable. Define what would need to change in the business or the evidence for you to reconsider."}
+] as const
+export function editorialQueue(start:string,days=14){
+ const date=new Date(start+"T12:00:00Z")
+ if(!Number.isInteger(days)||days<1||days>14||!Number.isFinite(+date)||date.toISOString().slice(0,10)!==start)throw Error("Invalid editorial window")
+ const epoch=Date.parse("2026-11-30T12:00:00Z")
+ return Array.from({length:days},(_,i)=>{
+  const at=new Date(+date+86400000*i),offset=Math.floor((+at-epoch)/86400000),item=xEditorial[((offset%14)+14)%14]
+  const link=campaignLink("/research/"+item.slug,"x","research-guide")
+  return {date:at.toISOString().slice(0,10),posts:[{time:"5:45 AM PT",body:item.am+" "+link},{time:"1:30 PM PT",body:item.pm+" "+link}]}
+ })
+}
