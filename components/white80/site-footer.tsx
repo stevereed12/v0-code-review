@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { X_HANDLE, X_PROFILE } from "@/lib/growth"
+import { X_HANDLE, X_PROFILE, SPOTIFY_SHOW } from "@/lib/growth"
 
 const PRODUCT_LINKS = [
   { href: "/#briefs", label: "The Platform" },
@@ -11,6 +11,7 @@ const PRODUCT_LINKS = [
 
 const COMPANY_LINKS = [
   { href: X_PROFILE, label: "X / @"+X_HANDLE },
+  { href: SPOTIFY_SHOW, label: "Listen on Spotify" },
   { href: "/contact", label: "Contact" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
