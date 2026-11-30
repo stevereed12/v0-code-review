@@ -3,12 +3,13 @@ import { DELIVERY, NEWSLETTER } from "@/lib/newsletter"
 const QUESTIONS = [
   {
     q: "When do the briefs arrive?",
-    a: `Every trading day. The premarket brief lands by ${DELIVERY.premarket} and the confirmation brief by ${DELIVERY.confirmation}. No briefs on weekends or market holidays.`,
+    a: `Every trading day. The Daily is scheduled for ${DELIVERY.premarket}. No briefs on weekends or market holidays.`,
   },
   {
     q: "How are they delivered?",
-    a: "By email, to the address you sign up with. Nothing to install and no accounts to connect.",
+    a: "By email and in your member dashboard. No personal API keys are needed.",
   },
+  {q:"Are live prices and numeric rankings included?",a:"Not currently. Rocket Board offers qualitative issuer research and Asymmetry includes a hypothetical scenario lab. We do not publish unsupported live quotes or numerical scores."},
   {
     q: "Can I cancel?",
     a: `Yes, anytime. Cancel during the ${NEWSLETTER.trialDays}-day trial and you won't be charged. Cancel after and you keep access through the end of your billing period.`,

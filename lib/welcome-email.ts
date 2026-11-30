@@ -31,8 +31,8 @@ export function buildWelcomeEmail(trialEndIso: string | null) {
       : `Your ${NEWSLETTER.trialDays}-day trial is live.`,
     "",
     "THE ROUTINE, EVERY TRADING DAY",
-    `${DELIVERY.premarket}  PREMARKET - futures, overnight gappers, what moved and why.`,
-    `${DELIVERY.confirmation}  DAILY BRIEF - the setups, the levels, and the risk on every name.`,
+    `${DELIVERY.premarket}  THE DAILY - source-linked market research and qualitative issuer cases.`,
+    `Your member dashboard: ${SITE}/dashboard`,
     "No briefs on weekends or market holidays.",
     "",
     "SO YOU DON'T MISS ONE",
@@ -76,8 +76,7 @@ export function buildWelcomeEmail(trialEndIso: string | null) {
   <tr><td style="padding:20px 28px 0;">
     <div style="font-family:'DM Mono',Menlo,monospace;font-size:11px;letter-spacing:2px;color:${C.muted};padding-bottom:6px;">THE ROUTINE &middot; EVERY TRADING DAY</div>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-      ${row(DELIVERY.premarket, "PREMARKET", "Futures, overnight gappers, what moved and why.")}
-      ${row(DELIVERY.confirmation, "DAILY BRIEF", "The setups, the levels, and the risk on every name.")}
+      ${row(DELIVERY.premarket, "THE DAILY", "Source-linked market research and qualitative issuer cases.")}
     </table>
     <p style="margin:6px 0 0;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:13px;color:${C.muted};">No briefs on weekends or market holidays.</p>
   </td></tr>
@@ -91,7 +90,7 @@ export function buildWelcomeEmail(trialEndIso: string | null) {
     </p>
   </td></tr>
   <tr><td style="padding:28px 28px 0;">
-    <a href="${SITE}/account" style="display:inline-block;background:${C.green};color:${C.bg};font-family:'DM Mono',Menlo,monospace;font-size:13px;font-weight:bold;letter-spacing:1px;text-decoration:none;padding:12px 20px;">MANAGE MEMBERSHIP</a>
+    <a href="${SITE}/dashboard" style="display:inline-block;background:${C.green};color:${C.bg};font-family:'DM Mono',Menlo,monospace;font-size:13px;font-weight:bold;letter-spacing:1px;text-decoration:none;padding:12px 20px;">OPEN RESEARCH DESK</a>
   </td></tr>
   <tr><td style="padding:24px 28px 28px;">
     <p style="margin:0;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:${C.muted};">

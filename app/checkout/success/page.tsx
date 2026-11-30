@@ -58,10 +58,10 @@ function SuccessContent() {
 
           <div className="bg-[#0a0a0a] border border-[#262620] rounded p-4 mb-6">
             <p className="text-sm text-[#f4f0e6] mb-2">
-              Next step: Connect your API keys
+              Next step: Open your research desk
             </p>
             <p className="text-xs text-[#6e6a5e]">
-              You&apos;ll need Polygon (free) and Anthropic keys to power the platform.
+              No personal API keys are required.
             </p>
           </div>
 

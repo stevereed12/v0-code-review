@@ -1,10 +1,10 @@
 import { NEWSLETTER } from "@/lib/newsletter"
 
 const INCLUDED = [
-  "Premarket brief, every trading day",
-  "Morning confirmation brief",
-  "Risk spelled out on every name",
-  "Delivered to your inbox",
+  "The Daily — source-linked research each trading day",
+  "Rocket Board — qualitative issuer cases",
+  "Asymmetry scenario lab and risk framework",
+  "Member dashboard and email delivery",
 ]
 
 export function PricingSection() {
@@ -42,7 +42,7 @@ export function PricingSection() {
             ))}
           </ul>
           <a
-            href="#signup"
+            href="/#signup" data-placement="pricing"
             className="rounded-full bg-primary px-6 py-3.5 text-center text-sm font-medium text-primary-foreground transition-opacity hover:opacity-85"
           >
             Start 7-day free trial

@@ -25,8 +25,9 @@ const dmSans = DM_Sans({
 })
 
 export const metadata: Metadata = {
-  title: 'White 80 — The Daily Premarket Brief',
-  description: 'A premarket brief before the open — futures, overnight catalysts, top gappers with catalysts, and risk flags — plus a morning confirmation brief. 7-day free trial.',
+  metadataBase: new URL('https://www.white80.io'),
+  title: 'White80 Pro — Daily Market Intelligence',
+  description: 'Daily source-linked market research, qualitative bull and bear cases, and an interactive risk/reward scenario lab. One Pro membership.',
   generator: 'v0.app',
   icons: {
     icon: [

@@ -1,10 +1,11 @@
 import Link from "next/link"
 
 const NAV = [
-  { href: "#briefs", label: "The briefs" },
-  { href: "#sample", label: "Sample" },
-  { href: "#pricing", label: "Pricing" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/#briefs", label: "The platform" },
+  { href: "/research", label: "Research" },
+  { href: "/the-tape-and-the-thesis", label: "Podcast" },
+  { href: "/#pricing", label: "Pricing" },
+  { href: "/#faq", label: "FAQ" },
 ]
 
 export function SiteHeader() {
@@ -33,13 +34,13 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-4">
           <Link
-            href="/auth/login?next=/account"
+            href="/auth/login?next=/dashboard"
             className="text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             Sign in
           </Link>
           <a
-            href="#signup"
+            href="/#signup" data-placement="header"
             className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-85"
           >
             Free trial

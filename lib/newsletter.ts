@@ -1,14 +1,14 @@
 export const NEWSLETTER = {
   id: "white80-newsletter",
   name: "White 80 Pro",
-  description: "Premarket brief and morning confirmation brief, every trading day.",
+  description: "Daily market intelligence, qualitative issuer research and scenario lab.",
   priceInCents: 4900,
   interval: "month" as const,
   trialDays: 7,
 }
 
 export const DELIVERY = {
-  // Railway pipeline sends at 5:00 and 5:45 AM PT (8:00 / ~8:45 AM ET).
-  premarket: "8:00 AM ET",
-  confirmation: "9:00 AM ET",
+  // Unified Railway pipeline sends once at 5:30 AM PT.
+  premarket: "8:30 AM ET (5:30 AM PT)",
+  confirmation: "Not offered",
 }
