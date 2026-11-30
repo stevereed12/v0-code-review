@@ -34,9 +34,14 @@ export default async function MorningEditionPage({
         </p>}
       </header>
 
+      <nav aria-label="Member products" className="grid gap-3 sm:grid-cols-2">
+      <Link href={date ? `/dashboard/rocket-board?date=${date}` : "/dashboard/rocket-board"} className="block rounded-xl border border-border bg-card p-5 hover:border-primary/50">
+        <h2 className="text-xl font-semibold">Rocket Board →</h2><p className="mt-1 text-sm text-foreground/70">Ranked opportunities, bull and bear cases, and the evidence behind the scores.</p>
+      </Link>
       <Link href={date ? `/dashboard/asymmetry?date=${date}` : "/dashboard/asymmetry"} className="block rounded-xl border border-border bg-card p-5 hover:border-primary/50">
         <h2 className="text-xl font-semibold">Asymmetry Index →</h2><p className="mt-1 text-sm text-foreground/70">Explore risk versus reward, scenario assumptions and the interactive scenario lab.</p>
       </Link>
+      </nav>
       {!edition ? (
         <p className="rounded-xl border border-border p-5 text-muted-foreground">
           {result.unavailable ? "The edition is temporarily unavailable." : (requested ? "No morning edition is available for that session." : "No morning edition has been published yet.")}

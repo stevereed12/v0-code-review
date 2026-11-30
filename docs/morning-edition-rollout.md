@@ -24,3 +24,7 @@ All draft endpoints are inert until configured. The site's existing SEO
 changes, interactive terminal, newsletter checkout and subscriber settings are
 unchanged. A public Rocket Board projection, ticker page routes, and live
 Asymmetry scenarios remain separate from the initial member view.
+
+## Unified member experience
+
+Set WHITE80_UNIFIED_MEMBER_HOME=1 only after validating the shared publisher, checkout and membership access in preview. The dashboard and onboarding then route members to the Morning Edition and its Pro products without requesting personal API keys. Existing checkout verification is preserved; the destination checks membership. Default remains legacy. The old interactive API routes still exist: audit and retire or separately protect those routes and any remaining links to them before removing Anthropic keys or activating the full cutover. Do not claim the legacy engine is disabled solely by setting this flag.

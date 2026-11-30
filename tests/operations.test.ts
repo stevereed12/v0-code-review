@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import { randomUUID } from "node:crypto"
 import { eventSchema, ingestOps, isOpsAdmin, summarizeOps, type OpsEvent } from "../lib/operations"
@@ -19,4 +20,13 @@ test("usage and estimates do not pretend missing attempts are free",()=>{
   assert.equal(summarizeOps([start,event]).estimatedUsd,0.001)
   assert.equal(summarizeOps([start,event,{...start,eventId:randomUUID()}]).estimatedUsd,null)
   assert.equal(eventSchema.safeParse({...event,metrics:{recipients:5,accepted:2,failed:1}}).success,false)
+})
+
+test("unified member landing bypasses legacy API-key onboarding and retains checkout verification",()=>{
+  const dashboard=readFileSync("app/dashboard/page.tsx","utf8")
+  assert.ok(dashboard.indexOf('WHITE80_UNIFIED_MEMBER_HOME === "1"')<dashboard.indexOf("const supabase ="))
+  const onboarding=readFileSync("app/onboarding/page.tsx","utf8")
+  assert.ok(onboarding.includes("await verifyCheckoutSession(session_id)"))
+  assert.ok(onboarding.includes('redirect("/dashboard/morning-edition")'))
+  assert.ok(onboarding.includes("<LegacyOnboarding />"))
 })

@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 
 export default async function DashboardPage() {
+  // Unified members use centrally supplied research, not personal API keys.
+  if (process.env.WHITE80_UNIFIED_MEMBER_HOME === "1") redirect("/dashboard/morning-edition")
   const supabase = await createClient()
   const { data: { user }, error: authError } = await supabase.auth.getUser()
 
