@@ -1,4 +1,7 @@
 export const SITE_ORIGIN="https://www.white80.io"
+export const X_HANDLE="whiteeightyy"
+export const X_PROFILE="https://x.com/"+X_HANDLE
+export function xCompose(text:string){const url=new URL("https://x.com/intent/post");url.searchParams.set("text",text);return url.href}
 export const sources=["x","linkedin","youtube","spotify","apple-podcasts","podcast","white80-email","creator","reddit"] as const
 export const campaigns=["first-100","the-tape-and-the-thesis","research-guide"] as const
 const mediums=["organic-social","podcast","email","partner"]
