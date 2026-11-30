@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto"
-import { morningEditionSchema } from "./morning-edition"
+import { storedEditionSchema } from "./research-edition"
 
 const maxBytes = 256 * 1024
 const digest = (s: string) => createHash("sha256").update(s).digest()
@@ -56,7 +56,7 @@ export async function ingestMorningEdition(request: Request, deps: IngestDepende
   } catch {
     return reply({ error: "Invalid JSON" }, 400)
   }
-  const parsed = morningEditionSchema.safeParse(body)
+  const parsed = storedEditionSchema.safeParse(body)
   if (!parsed.success) return reply({ error: "Invalid edition schema" }, 422)
   const ed = parsed.data
   const now = deps.now()
