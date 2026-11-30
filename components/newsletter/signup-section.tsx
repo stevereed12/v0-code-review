@@ -1,5 +1,6 @@
 "use client"
 
+import { addCheckoutAttribution, getCampaign, trackGrowth } from "@/components/newsletter/growth-analytics"
 import { useActionState, useEffect } from "react"
 import { startNewsletterCheckout, type CheckoutState } from "@/app/actions/newsletter-checkout"
 
@@ -12,6 +13,7 @@ export function SignupSection() {
     // Stripe Checkout refuses to render inside an iframe (e.g. an embedded preview),
     // so only auto-redirect at the top level; otherwise the link below opens a new tab.
     if (state.status === "ready" && window.self === window.top) {
+      trackGrowth("Checkout Ready",getCampaign()?.utm_source??"untagged","signup")
       window.location.href = state.url
     }
   }, [state])
@@ -29,7 +31,8 @@ export function SignupSection() {
           </p>
         </div>
 
-        <form action={formAction} className="flex w-full max-w-lg flex-col gap-3 sm:flex-row">
+        <form action={formAction} onSubmit={e=>{addCheckoutAttribution(e.currentTarget);trackGrowth("Checkout Submitted",getCampaign()?.utm_source??"untagged","signup")}} className="flex w-full max-w-lg flex-col gap-3 sm:flex-row">
+          {["utm_source","utm_medium","utm_campaign","placement"].map(name=><input key={name} type="hidden" name={name} />)}
           <label htmlFor="signup-email" className="sr-only">
             Email address
           </label>

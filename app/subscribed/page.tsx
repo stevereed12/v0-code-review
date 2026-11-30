@@ -2,6 +2,9 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { DELIVERY } from "@/lib/newsletter"
 import { getPaidNewsletterCheckout, upsertSubscriberFromStripe, type Subscriber } from "@/lib/newsletter-subscribers"
+import { TrialCompleted } from "@/components/newsletter/growth-analytics"
+import { readCampaign,readPlacement } from "@/lib/growth"
+import { createHash } from "node:crypto"
 import { CreateAccountForm } from "@/components/account/create-account-form"
 
 export const metadata: Metadata = {
@@ -42,7 +45,7 @@ export default async function SubscribedPage({
         </p>
         <div className="flex flex-wrap gap-3">
           <Link
-            href="/auth/login?next=/account"
+            href="/auth/login?next=/dashboard"
             className="rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90"
           >
             Sign in
@@ -55,6 +58,8 @@ export default async function SubscribedPage({
     )
   }
 
+  const campaign=readCampaign(k=>checkout.subscription.metadata?.[k]);const placement=readPlacement(checkout.subscription.metadata?.placement)
+  const conversion=<TrialCompleted eventKey={createHash("sha256").update(session_id).digest("hex").slice(0,24)} channel={campaign?.utm_source??"untagged"} placement={placement}/>
   // Record the subscriber immediately so the flow doesn't depend on webhook timing.
   let subscriber: Subscriber | null = null
   try {
@@ -66,6 +71,7 @@ export default async function SubscribedPage({
   if (subscriber?.user_id) {
     return (
       <Shell>
+        {conversion}
         <h1 className="text-3xl font-semibold tracking-tight text-foreground text-balance">
           You&apos;re in. Your account is ready.
         </h1>
@@ -77,7 +83,7 @@ export default async function SubscribedPage({
           href="/auth/login?next=/account"
           className="rounded-full bg-primary px-5 py-3 text-center text-sm font-semibold text-primary-foreground hover:opacity-90"
         >
-          Go to my account
+          Open my research desk
         </Link>
       </Shell>
     )
@@ -85,6 +91,7 @@ export default async function SubscribedPage({
 
   return (
     <Shell>
+      {conversion}
       <div className="flex flex-col gap-2">
         <p className="text-sm font-medium text-primary">Payment confirmed</p>
         <h1 className="text-3xl font-semibold tracking-tight text-foreground text-balance">

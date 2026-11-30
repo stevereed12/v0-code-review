@@ -1,7 +1,9 @@
 import Link from "next/link"
 
 const PRODUCT_LINKS = [
-  { href: "/#briefs", label: "The Briefs" },
+  { href: "/#briefs", label: "The Platform" },
+  { href: "/research", label: "Research Guides" },
+  { href: "/the-tape-and-the-thesis", label: "Podcast" },
   { href: "/#pricing", label: "Pricing" },
   { href: "/#faq", label: "FAQ" },
 ]

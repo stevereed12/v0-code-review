@@ -2,6 +2,8 @@
 
 import Stripe from "stripe"
 import { headers } from "next/headers"
+import { readCampaign,readPlacement,SITE_ORIGIN } from "@/lib/growth"
+import { newsletterCheckoutKey } from "@/lib/newsletter-checkout-config"
 import { NEWSLETTER } from "@/lib/newsletter"
 
 export type CheckoutState =
@@ -12,6 +14,7 @@ export type CheckoutState =
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 async function resolveOrigin(): Promise<string> {
+  if(process.env.VERCEL_ENV==="production")return SITE_ORIGIN
   const origin = (await headers()).get("origin")
   if (origin && /^https?:\/\/[^\s/]+$/.test(origin)) return origin
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL
@@ -30,13 +33,15 @@ export async function startNewsletterCheckout(
     return { status: "error", message: "Enter a valid email address." }
   }
 
-  const secretKey = process.env.STRIPE_SECRET_KEY
+  const secretKey = newsletterCheckoutKey()
   if (!secretKey) {
     return { status: "error", message: "Checkout is temporarily unavailable. Please try again shortly." }
   }
 
   const origin = await resolveOrigin()
   const stripe = new Stripe(secretKey)
+  const campaign=readCampaign(k=>formData.get(k));const placement=readPlacement(formData.get("placement"))
+  const attribution={...campaign,placement}
 
   try {
     const session = await stripe.checkout.sessions.create({
@@ -58,9 +63,9 @@ export async function startNewsletterCheckout(
       ],
       subscription_data: {
         trial_period_days: NEWSLETTER.trialDays,
-        metadata: { product_id: NEWSLETTER.id },
+        metadata: { product_id: NEWSLETTER.id,...attribution },
       },
-      metadata: { product_id: NEWSLETTER.id, source: "landing" },
+      metadata: { product_id: NEWSLETTER.id, source: "landing",...attribution },
       success_url: `${origin}/subscribed?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/#signup`,
     })

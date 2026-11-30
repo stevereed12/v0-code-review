@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Bebas_Neue, DM_Mono, DM_Sans } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/next'
+import { GrowthAnalytics } from '@/components/newsletter/growth-analytics'
 import './globals.css'
 
 const bebasNeue = Bebas_Neue({
@@ -64,7 +64,7 @@ export default function RootLayout({
     <html lang="en" className={`${bebasNeue.variable} ${dmMono.variable} ${dmSans.variable} bg-background`}>
       <body className="font-sans antialiased bg-background text-foreground">
         {children}
-        {process.env.NODE_ENV === 'production' && <Analytics />}
+        <GrowthAnalytics />
       </body>
     </html>
   )
