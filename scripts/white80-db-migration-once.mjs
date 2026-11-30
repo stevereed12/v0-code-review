@@ -22,8 +22,8 @@ try {
   if(install.status!==0)throw Error("Pinned database driver unavailable");
   const {default:postgres}=await import(pathToFileURL(join(tmp,"node_modules/postgres/src/index.js")).href);
   for(const u of urls){
-    const candidate=postgres(u.href,{ssl:{rejectUnauthorized:true},max:1,prepare:false,connect_timeout:8,idle_timeout:5});
-    try{await candidate`select 1`;client=candidate;break}catch{await candidate.end({timeout:1}).catch(()=>{})}
+    const candidate=postgres(u.href,{ssl:{rejectUnauthorized:true,servername:u.hostname},max:1,prepare:false,connect_timeout:8,idle_timeout:5});
+    try{await candidate`select 1`;client=candidate;break}catch(e){const code=typeof e?.code==="string"&&/^[A-Z0-9_]{1,50}$/.test(e.code)?e.code:"UNKNOWN";console.log("WHITE80_DB_CONNECT_DIAGNOSTIC: "+(u.hostname.startsWith("db.")?"direct":"pooler")+" "+code);await candidate.end({timeout:1}).catch(()=>{})}
   }
   if(!client)throw Error("Verified TLS database connection unavailable");
   const paths=["supabase/migrations/202611280001_white80_morning_editions.sql","supabase/migrations/202611290001_white80_ops_events.sql"];
