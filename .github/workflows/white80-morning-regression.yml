@@ -1,7 +1,7 @@
 name: White80 morning regression tests
 on:
   push:
-    branches: [codex/white80-operations]
+    branches: [codex/white80-operations, codex/operation-first-100, main]
   pull_request:
     branches: [main, codex/white80-publish-verification]
 permissions:

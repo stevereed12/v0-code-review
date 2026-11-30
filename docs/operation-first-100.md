@@ -1,0 +1,7 @@
+# Operation First 100
+One Pro plan, current $49/month and seven-day full-access trial retained pending membership decision. No free research tier. Public guides are educational, not daily editions. No sample proprietary payload. Existing PR #11 was not merged; selected attribution code was adapted to current production.
+
+1. Preview: check homepage, public guides, sitemap, signed-out and nonadmin dashboard denial, no checkout live charges. Preview checkout requires STRIPE_PREVIEW_SECRET_KEY test key. Production checkout remains existing Stripe flow with allowlisted UTM metadata. Confirm a controlled real trial before scaling.
+2. Set WHITE80_OPS_ADMIN_IDS to authorized Supabase user UUID; never infer identity. Growth dashboard shares the Operations admin allowlist. Vercel Analytics custom events depend on plan; verify event ingestion and traffic before calculating conversion.
+3. Confirm podcast listening URLs and X account credentials/permissions before automation. Daily public educational drafts are deterministic, rotate through four guides and cost no model calls. They do not automatically publish, generate market graphics or claim fresh market observations. Review and expand the editorial library before scheduling.
+4. Creator outreach draft only; no contacts, commissions or unsolicited messages sent. Confirm partner terms and disclosures before launch. Track Record remains deferred.

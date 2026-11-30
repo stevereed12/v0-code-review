@@ -47,6 +47,7 @@ export default async function OperationsPage({searchParams}:{searchParams:Promis
   return <main className="mx-auto max-w-6xl space-y-6 px-4 py-9 sm:px-8">
     <header className="border-b border-border pb-5">
       <Link href="/dashboard/morning-edition" className="text-sm text-foreground/70">← Intelligence desk</Link>
+      <Link href="/dashboard/growth" className="ml-4 text-sm text-primary underline">Growth Command Center →</Link>
       <p className="mt-5 font-mono text-xs tracking-widest text-primary">WHITE80 / ADMIN ONLY</p>
       <h1 className="mt-2 text-4xl font-semibold sm:text-6xl">Operations Center<span className="text-primary">.</span></h1>
       <p className="mt-2 text-sm text-foreground/75">Morning pipeline health, cost and distribution. Times shown in Pacific.</p>
