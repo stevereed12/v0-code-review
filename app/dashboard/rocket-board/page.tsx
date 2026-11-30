@@ -1,3 +1,5 @@
+import { ResearchView } from "@/components/research-edition"
+import { getResearchEdition } from "@/lib/morning-edition-data"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { BoardMethodology, RocketRows } from "@/components/rocket-board/board"
@@ -19,6 +21,10 @@ export default async function RocketBoardMemberPage({ searchParams }: {
   const admin = await requireMorningMembership("/dashboard/rocket-board")
   const params = await searchParams
   const date = parseSession(params.date)
+  if(process.env.WHITE80_UNIFIED_MEMBER_HOME==="1"){
+    const ed=(params.date===undefined||date)?await getResearchEdition(admin,date??undefined).catch(()=>null):null
+    return <ResearchView mode="rocket" edition={ed}/>
+  }
   const direction = parseDirection(params.direction)
   let board: ReturnType<typeof memberBoard> | null = null
   let status = rocketLiveEnabled() ? "" : "The published board hasn’t launched yet. Here’s a sample."

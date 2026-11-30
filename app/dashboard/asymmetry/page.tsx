@@ -1,3 +1,5 @@
+import { ResearchView } from "@/components/research-edition"
+import { getResearchEdition } from "@/lib/morning-edition-data"
 import type { Metadata } from "next"
 import Link from "next/link"
 import ScenarioCalculator from "@/components/asymmetry/scenario-calculator"
@@ -14,6 +16,10 @@ export default async function AsymmetryPage({ searchParams }: { searchParams: Pr
   const admin = await requireMorningMembership("/dashboard/asymmetry")
   const requested = (await searchParams).date
   const date = parseSession(requested)
+  if(process.env.WHITE80_UNIFIED_MEMBER_HOME==="1"){
+    const ed=(requested===undefined||date)?await getResearchEdition(admin,date??undefined).catch(()=>null):null
+    return <ResearchView mode="asymmetry" edition={ed}/>
+  }
   const enabled = process.env.WHITE80_ASYMMETRY_LIVE === "1"
   const edition = enabled && (requested === undefined || date) ? await getRocketEdition(admin, date ?? undefined).catch(() => null) : null
   const report = edition ? editionAsymmetry(edition) : null

@@ -1,3 +1,5 @@
+import { ResearchView } from "@/components/research-edition"
+import { getResearchEdition } from "@/lib/morning-edition-data"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { getRocketEdition, requireMorningMembership } from "@/lib/morning-edition-data"
@@ -19,6 +21,10 @@ export default async function MorningEditionPage({
   const admin = await requireMorningMembership("/dashboard/morning-edition")
   const requested = (await searchParams).date
   const date = parseSession(requested)
+  if(process.env.WHITE80_UNIFIED_MEMBER_HOME==="1"){
+    const ed=(requested===undefined||date)?await getResearchEdition(admin,date??undefined).catch(()=>null):null
+    return <ResearchView mode="daily" edition={ed}/>
+  }
   const result = requested === undefined || date
     ? await getRocketEdition(admin, date ?? undefined).then((edition) => ({ edition, unavailable: false }))
       .catch(() => ({ edition: null, unavailable: true }))

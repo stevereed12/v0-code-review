@@ -50,3 +50,12 @@ export async function getRocketHistory(admin: Admin, date: string): Promise<Morn
 export function rocketLiveEnabled(): boolean {
   return process.env.WHITE80_ROCKET_BOARD_LIVE === "1"
 }
+
+import {researchEditionSchema,type ResearchEdition} from "@/lib/research-edition"
+export async function getResearchEdition(admin:Admin,date?:string):Promise<ResearchEdition|null>{
+  const q=admin.from("white80_morning_editions").select("content")
+  const {data,error}=date?await q.eq("session_date",date).maybeSingle():await q.order("session_date",{ascending:false}).limit(1).maybeSingle()
+  if(error)throw Error("Research edition unavailable")
+  const parsed=researchEditionSchema.safeParse(data?.content)
+  return parsed.success?parsed.data:null
+}
