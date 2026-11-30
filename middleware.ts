@@ -1,7 +1,10 @@
 import { updateSession } from '@/lib/supabase/middleware'
-import { type NextRequest } from 'next/server'
+import { NextResponse, type NextRequest } from 'next/server'
 
 export async function middleware(request: NextRequest) {
+  if(process.env.WHITE80_UNIFIED_MEMBER_HOME==="1"&&/^\/api\/(brief|catalysts|chart|claude|extract-trades|options|polygon|prices|tier1-scan|vibe)(?:\/|$)/.test(request.nextUrl.pathname)){
+    return NextResponse.json({error:"Legacy market and model endpoint retired in unified mode"},{status:410,headers:{"Cache-Control":"no-store"}})
+  }
   return await updateSession(request)
 }
 
