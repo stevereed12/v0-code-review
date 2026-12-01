@@ -21,10 +21,10 @@ test("full editions require an AI story, a Rocket card, anchored SEC analysis an
 test("authenticated production dry run validates and never inserts or reads",async()=>{
  const secret="test-secret-".repeat(4)
  const dep={secret,now:()=>new Date("2026-11-27T13:15:00Z"),insert:async()=>{throw Error("Unexpected insert")},existingHash:async()=>{throw Error("Unexpected read")}}
- const req=(body:unknown,token=secret)=>new Request("https://www.white80.io/api/internal/morning-edition",{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json","x-white80-validate-only":"1"},body:JSON.stringify(body)})
- const ok=await ingestMorningEdition(req(full),dep)
+ const req=(body:unknown,token=secret)=>new Request("https://www.white80.io/api/internal/morning-edition",{method:"PUT",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body:JSON.stringify(body)})
+ const ok=await ingestMorningEdition(req(full),dep,{validateOnly:true})
  assert.equal(ok.status,200)
  assert.match((await ok.json()).canonicalSha256,/^[0-9a-f]{64}$/)
- assert.equal((await ingestMorningEdition(req(sample),dep)).status,422)
- assert.equal((await ingestMorningEdition(req(full,"wrong"),dep)).status,401)
+ assert.equal((await ingestMorningEdition(req(sample),dep,{validateOnly:true})).status,422)
+ assert.equal((await ingestMorningEdition(req(full,"wrong"),dep,{validateOnly:true})).status,401)
 })

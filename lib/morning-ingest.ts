@@ -40,7 +40,7 @@ interface IngestDependencies {
   existingHash: (editionId: string) => Promise<string | undefined>
 }
 
-export async function ingestMorningEdition(request: Request, deps: IngestDependencies): Promise<Response> {
+export async function ingestMorningEdition(request: Request, deps: IngestDependencies, options: {validateOnly?:boolean} = {}): Promise<Response> {
   const expected = deps.secret?.trim()
   if (!expected || expected.length < 32) return reply({ error: "Publisher is not configured" }, 503)
   const bearer = request.headers.get("authorization") ?? ""
@@ -68,7 +68,7 @@ export async function ingestMorningEdition(request: Request, deps: IngestDepende
     return reply({ error: "Edition is not for the current session" }, 422)
 
   // Same authenticated schema and date checks as a publish, with zero storage calls.
-  if (request.headers.get("x-white80-validate-only") === "1") {
+  if (options.validateOnly) {
     if (!fullResearchEditionSchema.safeParse(body).success) return reply({ error: "Incomplete research brief" }, 422)
     return reply({ editionId: ed.editionId, status: "validated", canonicalSha256: canonicalDigest(body) }, 200)
   }

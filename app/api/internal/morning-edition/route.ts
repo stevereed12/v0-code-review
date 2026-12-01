@@ -24,6 +24,16 @@ export async function POST(request: Request) {
   })
 }
 
+// Dedicated read-only verb. Older deployments reject it instead of inserting.
+export async function PUT(request: Request) {
+  return ingestMorningEdition(request, {
+    secret: process.env.WHITE80_MORNING_PUBLISH_SECRET,
+    now: () => new Date(),
+    insert: async () => { throw Error("Validation does not insert") },
+    existingHash: async () => { throw Error("Validation does not read editions") },
+  }, {validateOnly:true})
+}
+
 export async function GET(request: Request) {
   return verifyPublishedEdition(request, {
     secret: process.env.WHITE80_MORNING_PUBLISH_SECRET,
