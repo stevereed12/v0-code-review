@@ -38,3 +38,17 @@ test("authenticated production dry run validates and never inserts or reads",asy
  assert.equal((await ingestMorningEdition(req(noMaterial),dep,{validateOnly:true})).status,200)
  assert.equal((await ingestMorningEdition(req(full,"wrong"),dep,{validateOnly:true})).status,401)
 })
+
+test("flagship gate enforces editorial coverage and depth without breaking older editions",()=>{
+ const words=(label:string)=>label+" "+("Investors need to distinguish customer demand from the practical timing of shipments and the risks of execution. ").repeat(3).trim()
+ const focus=(title:string)=>({title,summary:words(title),sources:[source]})
+ const rows=(prefix:string,n:number)=>Array.from({length:n},(_,i)=>focus(prefix+" "+i))
+ const alt={...source,url:"https://www.sec.gov/Archives/edgar/data/2/second.htm",ticker:"ALT",date:"2026-11-26",form:"8-K"}
+ const trade=(sym:string,src:typeof source)=>({ticker:sym,why:words(sym+" setup"),bullCase:words(sym+" bull view"),bearCase:words(sym+" bear view"),invalidation:words(sym+" invalidation"),sources:[src]})
+ const signal=(ticker:string)=>({ticker,setup:words(ticker+" watch"),trigger:words(ticker+" trigger"),risk:words(ticker+" risk"),sources:[source]})
+ const flagship={catalysts:rows("Catalyst",3),rotation:rows("Sector",3),verdict:{stance:"Mixed",call:focus("The call"),flip:words("The falsifier")},vibe:{headline:focus("Vibe"),contrarian:words("Contrarian read")},signals:[signal("TEST"),signal("ALT")]}
+ const ed={...full,research:{...full.research,filings:[...full.research.filings,alt],cards:[trade("TEST",source),trade("ALT",alt)],stories:rows("AI",2),brief:{...full.research.brief,market:rows("Market",3),outlook:rows("Outlook",2),secAnalysis:[],flagship}}}
+ assert.equal(researchEditionSchema.safeParse(ed).success,true)
+ assert.equal(researchEditionSchema.safeParse({...ed,research:{...ed.research,brief:{...ed.research.brief,flagship:{...flagship,signals:[flagship.signals[0]]}}}}).success,false)
+ assert.equal(researchEditionSchema.safeParse(full).success,true)
+})
