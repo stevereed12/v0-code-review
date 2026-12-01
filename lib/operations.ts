@@ -4,7 +4,8 @@ import { createHash, timingSafeEqual } from "node:crypto"
 export const stages = ["prepare","massive_snapshot","massive_news","nasdaq_calendar","economic_calendar","collect","fmp_extended","fmp_regular","verify","model","save","publish","readback","email"] as const
 const count = z.number().int().nonnegative().max(1000000000)
 export const metricsSchema = z.object({
-  durationMs: count.optional(), checked: count.optional(), passed: count.optional(), omitted: count.optional(),
+  durationMs: count.optional(), attempt: z.number().int().min(1).max(2).optional(),
+  missingSections: z.array(z.enum(["research","executive","market","ai","rocket","sec","outlook","podcast"])).min(1).max(8).optional(), checked: count.optional(), passed: count.optional(), omitted: count.optional(),
   omittedTickers: z.array(z.string().regex(/^[A-Z][A-Z0-9.-]{0,9}$/)).max(100).optional(),
   quotes: count.optional(), news: count.optional(), earnings: count.optional(), economic: count.optional(),
   inputTokens: count.optional(), outputTokens: count.optional(), cachedInputTokens: count.optional(),
@@ -12,7 +13,7 @@ export const metricsSchema = z.object({
   estimatedUsd: z.number().finite().nonnegative().max(100000).optional(),
   recipients: count.optional(), accepted: count.optional(), failed: count.optional(),
   analysis: z.enum(["narrated","measured_facts_only"]).optional(),
-  reason: z.enum(["stage_failed","not_configured","no_saved_edition","benchmark_failed","facts_only","reused","subscriber_lookup_failed","provider_failed","digest_mismatch"]).optional(),
+  reason: z.enum(["stage_failed","not_configured","no_saved_edition","benchmark_failed","facts_only","reused","subscriber_lookup_failed","provider_failed","digest_mismatch","quality_failed"]).optional(),
 }).strict().refine(m => (m.cachedInputTokens === undefined || m.inputTokens !== undefined && m.cachedInputTokens <= m.inputTokens) &&
   (m.estimatedUsd === undefined || m.inputTokens !== undefined && m.outputTokens !== undefined && !!m.model) &&
   (m.checked === undefined || m.passed !== undefined && m.omitted !== undefined && m.checked === m.passed + m.omitted) &&

@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto"
-import { storedEditionSchema } from "./research-edition"
+import { canonicalDigest } from "./morning-readback"
+import { fullResearchEditionSchema, storedEditionSchema } from "./research-edition"
 
 const maxBytes = 256 * 1024
 const digest = (s: string) => createHash("sha256").update(s).digest()
@@ -65,6 +66,12 @@ export async function ingestMorningEdition(request: Request, deps: IngestDepende
   }).format(now)
   if (ed.sessionDate !== today || Date.parse(ed.capturedAt) > +now + 60_000)
     return reply({ error: "Edition is not for the current session" }, 422)
+
+  // Same authenticated schema and date checks as a publish, with zero storage calls.
+  if (request.headers.get("x-white80-validate-only") === "1") {
+    if (!fullResearchEditionSchema.safeParse(body).success) return reply({ error: "Incomplete research brief" }, 422)
+    return reply({ editionId: ed.editionId, status: "validated", canonicalSha256: canonicalDigest(body) }, 200)
+  }
 
   const contentHash = digest(raw).toString("hex")
   try {
