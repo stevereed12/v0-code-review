@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { Analytics, type BeforeSendEvent } from "@vercel/analytics/next"
 import { track } from "@vercel/analytics"
-import { SITE_ORIGIN, isPublicGrowthPage, organicSearchCampaign, readCampaign, readCampaignVisitId, type Campaign } from "@/lib/growth"
+import { isPublicGrowthPage, organicSearchCampaign, readCampaign, readCampaignVisitId, type Campaign } from "@/lib/growth"
 
 const CAMPAIGN_KEY = "white80-campaign"
 const PLACEMENT_KEY = "white80-trial-placement"
@@ -28,7 +28,7 @@ export function getCampaign(): Campaign | null {
 }
 
 function recordCampaignVisit(campaign: Campaign | null): string | null {
-  if (!campaign || window.location.origin !== SITE_ORIGIN || !isPublicGrowthPage(window.location.pathname)) return null
+  if (!campaign || !isPublicGrowthPage(window.location.pathname)) return null
   try {
     const id = readCampaignVisitId(sessionStorage.getItem(VISIT_KEY)) ?? crypto.randomUUID()
     sessionStorage.setItem(VISIT_KEY, id)

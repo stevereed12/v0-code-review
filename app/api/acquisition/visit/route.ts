@@ -1,10 +1,14 @@
 import { SITE_ORIGIN, readCampaign, readCampaignVisitId } from "@/lib/growth"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { newsletterCheckoutKey, vercelPreviewOrigins } from "@/lib/newsletter-checkout-config"
 
 export async function POST(request: Request) {
   const fetchSite = request.headers.get("sec-fetch-site")
-  if (request.headers.get("origin") !== SITE_ORIGIN ||
-      (fetchSite && fetchSite !== "same-origin")) return new Response(null, { status: 403 })
+  const origin = request.headers.get("origin")
+  const originAllowed = process.env.VERCEL_ENV === "preview"
+    ? !!origin && vercelPreviewOrigins().includes(origin) && !!newsletterCheckoutKey()
+    : origin === SITE_ORIGIN
+  if (!originAllowed || (fetchSite && fetchSite !== "same-origin")) return new Response(null, { status: 403 })
   if (!request.headers.get("content-type")?.startsWith("application/json")) return new Response(null, { status: 415 })
 
   let body: Record<string, unknown>

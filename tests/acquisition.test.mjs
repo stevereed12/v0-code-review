@@ -3,13 +3,14 @@ import { registerHooks } from "node:module"
 import { test } from "node:test"
 import { isPublicGrowthPage, organicSearchCampaign, readCampaign, readCampaignVisitId, trialCampaignLink } from "../lib/growth.ts"
 import { firstPaidAt, scoreCohort, trialStartedAt } from "../scripts/growth-cohort.mjs"
+import { hasIsolatedPreviewDatabase, newsletterCheckoutKey, vercelPreviewOrigins } from "../lib/newsletter-checkout-config.ts"
 
 const url = path => new URL(path, import.meta.url).href
 const mock = source => "data:text/javascript," + encodeURIComponent(source)
 const paths = new Map([
   ["@/lib/growth", url("../lib/growth.ts")],
   ["@/lib/newsletter", url("../lib/newsletter.ts")],
-  ["@/lib/newsletter-checkout-config", mock('export const newsletterCheckoutKey = () => "fake-test-key"')],
+  ["@/lib/newsletter-checkout-config", mock('export const newsletterCheckoutKey = () => "fake-test-key"; export const vercelPreviewOrigins = () => ["https://white80-preview.vercel.app"]')],
   ["next/headers", mock("export const headers = async () => new Headers()")],
   ["stripe", mock('export default class Stripe { checkout = { sessions: { create: async payload => (globalThis.checkoutPayload = payload, { url: "https://checkout.stripe.test/example" }) } } }')],
   ["@/lib/supabase/admin", mock('export const createAdminClient = () => ({ from: table => ({ upsert: async (row, options) => { globalThis.visitWrite = { table, row, options }; return { error: globalThis.visitUnavailable ?? null } } }) })')],
@@ -28,6 +29,25 @@ const secondVisitId = "87654321-1234-4abc-8def-123456789abc"
 const trialStart = 1800000000
 const week = 604800
 const started = { id: "sub_1", metadata: { product_id: "white80-newsletter" }, status: "trialing", trial_start: trialStart }
+
+test("preview accounts require both a test Stripe key and a non-production Supabase ref", () => {
+  const productionRef = "koxzzwklkuwujzdnxjdq"
+  const previewRef = "qa123456789012345678"
+  const settings = { VERCEL_ENV: "preview", STRIPE_SECRET_KEY: "sk_live_fixture", STRIPE_PREVIEW_SECRET_KEY: "sk_test_fixture",
+    WHITE80_PREVIEW_SUPABASE_REF: previewRef, NEXT_PUBLIC_SUPABASE_URL: `https://${previewRef}.supabase.co`,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: "fixture", SUPABASE_SERVICE_ROLE_KEY: "fixture" }
+  assert.equal(hasIsolatedPreviewDatabase(settings), true)
+  assert.equal(newsletterCheckoutKey(settings), "sk_test_fixture")
+  assert.equal(newsletterCheckoutKey({ ...settings, STRIPE_PREVIEW_SECRET_KEY: "sk_live_fixture" }), undefined)
+  assert.equal(newsletterCheckoutKey({ ...settings, SUPABASE_SERVICE_ROLE_KEY: undefined }), undefined)
+  assert.equal(newsletterCheckoutKey({ ...settings, NEXT_PUBLIC_SUPABASE_URL: `https://${productionRef}.supabase.co` }), undefined)
+  assert.equal(newsletterCheckoutKey({ ...settings, WHITE80_PREVIEW_SUPABASE_REF: productionRef,
+    NEXT_PUBLIC_SUPABASE_URL: `https://${productionRef}.supabase.co` }), undefined)
+  assert.equal(newsletterCheckoutKey({ ...settings, VERCEL_ENV: "production" }), "sk_live_fixture")
+  assert.equal(newsletterCheckoutKey({ ...settings, VERCEL_ENV: undefined, VERCEL_URL: "example.vercel.app" }), undefined)
+  assert.deepEqual(vercelPreviewOrigins({ VERCEL_URL: "white80-preview.vercel.app", VERCEL_BRANCH_URL: "white80.io" }),
+    ["https://white80-preview.vercel.app"])
+})
 
 test("tagged links go directly to signup with the original offer", () => {
   const trial = new URL(trialCampaignLink("spotify", "the-tape-and-the-thesis"))

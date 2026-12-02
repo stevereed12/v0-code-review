@@ -1,6 +1,7 @@
 import Stripe from "stripe"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { NEWSLETTER } from "@/lib/newsletter"
+import { newsletterCheckoutKey } from "@/lib/newsletter-checkout-config"
 
 export type Subscriber = {
   id: string
@@ -24,7 +25,7 @@ const SUBSCRIBER_COLUMNS =
   "id, email, user_id, stripe_customer_id, stripe_subscription_id, plan, tier, price_cents, billing_interval, status, trial_end, current_period_end, cancel_at_period_end, canceled_at, enrolled_at"
 
 export function getStripe(): Stripe {
-  const secretKey = process.env.STRIPE_SECRET_KEY
+  const secretKey = newsletterCheckoutKey()
   if (!secretKey) throw new Error("Stripe is not configured")
   return new Stripe(secretKey)
 }
@@ -98,8 +99,11 @@ export type PaidCheckout = { email: string; subscription: Stripe.Subscription }
 // A completed Checkout Session is proof of payment; its id is only handed to the payer via the success URL.
 export async function getPaidNewsletterCheckout(sessionId: string | undefined | null): Promise<PaidCheckout | null> {
   if (!sessionId || !/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return null
+  const preview = process.env.VERCEL_ENV === "preview"
+  if (preview && !sessionId.startsWith("cs_test_")) return null
   try {
     const session = await getStripe().checkout.sessions.retrieve(sessionId, { expand: ["subscription"] })
+    if (preview && session.livemode) return null
     if (session.status !== "complete" || session.metadata?.product_id !== NEWSLETTER.id) return null
     const email = session.customer_details?.email ?? session.customer_email
     const subscription = session.subscription

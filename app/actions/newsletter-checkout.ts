@@ -3,7 +3,7 @@
 import Stripe from "stripe"
 import { headers } from "next/headers"
 import { readCampaign,readCampaignVisitId,readPlacement,SITE_ORIGIN } from "@/lib/growth"
-import { newsletterCheckoutKey } from "@/lib/newsletter-checkout-config"
+import { newsletterCheckoutKey, vercelPreviewOrigins } from "@/lib/newsletter-checkout-config"
 import { NEWSLETTER } from "@/lib/newsletter"
 
 export type CheckoutState =
@@ -13,9 +13,13 @@ export type CheckoutState =
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
-async function resolveOrigin(): Promise<string> {
+async function resolveOrigin(): Promise<string | null> {
   if(process.env.VERCEL_ENV==="production")return SITE_ORIGIN
   const origin = (await headers()).get("origin")
+  if (process.env.VERCEL_ENV === "preview") {
+    const origins = vercelPreviewOrigins()
+    return origin && origins.includes(origin) ? origin : origins[0] ?? null
+  }
   if (origin && /^https?:\/\/[^\s/]+$/.test(origin)) return origin
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`
@@ -39,6 +43,7 @@ export async function startNewsletterCheckout(
   }
 
   const origin = await resolveOrigin()
+  if (!origin) return { status: "error", message: "Checkout is temporarily unavailable. Please try again shortly." }
   const stripe = new Stripe(secretKey)
   const campaign=readCampaign(k=>formData.get(k));const placement=readPlacement(formData.get("placement"))
   const visitId = campaign && readCampaignVisitId(formData.get("campaign_visit_id"))
