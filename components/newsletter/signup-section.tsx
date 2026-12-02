@@ -32,7 +32,7 @@ export function SignupSection() {
         </div>
 
         <form action={formAction} onSubmit={e=>{addCheckoutAttribution(e.currentTarget);trackGrowth("Checkout Submitted",getCampaign()?.utm_source??"untagged","signup")}} className="flex w-full max-w-lg flex-col gap-3 sm:flex-row">
-          {["utm_source","utm_medium","utm_campaign","placement"].map(name=><input key={name} type="hidden" name={name} />)}
+          {["utm_source","utm_medium","utm_campaign","placement","campaign_visit_id"].map(name=><input key={name} type="hidden" name={name} />)}
           <label htmlFor="signup-email" className="sr-only">
             Email address
           </label>

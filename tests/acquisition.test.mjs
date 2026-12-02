@@ -1,0 +1,148 @@
+import assert from "node:assert/strict"
+import { registerHooks } from "node:module"
+import { test } from "node:test"
+import { isPublicGrowthPage, organicSearchCampaign, readCampaign, readCampaignVisitId, trialCampaignLink } from "../lib/growth.ts"
+import { firstPaidAt, scoreCohort, trialStartedAt } from "../scripts/growth-cohort.mjs"
+
+const url = path => new URL(path, import.meta.url).href
+const mock = source => "data:text/javascript," + encodeURIComponent(source)
+const paths = new Map([
+  ["@/lib/growth", url("../lib/growth.ts")],
+  ["@/lib/newsletter", url("../lib/newsletter.ts")],
+  ["@/lib/newsletter-checkout-config", mock('export const newsletterCheckoutKey = () => "fake-test-key"')],
+  ["next/headers", mock("export const headers = async () => new Headers()")],
+  ["stripe", mock('export default class Stripe { checkout = { sessions: { create: async payload => (globalThis.checkoutPayload = payload, { url: "https://checkout.stripe.test/example" }) } } }')],
+  ["@/lib/supabase/admin", mock('export const createAdminClient = () => ({ from: table => ({ upsert: async (row, options) => { globalThis.visitWrite = { table, row, options }; return { error: globalThis.visitUnavailable ?? null } } }) })')],
+])
+const hooks = registerHooks({ resolve: (specifier, context, next) => paths.has(specifier)
+  ? { url: paths.get(specifier), shortCircuit: true }
+  : next(specifier, context) })
+const [{ POST }, { startNewsletterCheckout }] = await Promise.all([
+  import("../app/api/acquisition/visit/route.ts"),
+  import("../app/actions/newsletter-checkout.ts"),
+])
+hooks.deregister()
+
+const visitId = "12345678-1234-4abc-8def-123456789abc"
+const secondVisitId = "87654321-1234-4abc-8def-123456789abc"
+const trialStart = 1800000000
+const week = 604800
+const started = { id: "sub_1", metadata: { product_id: "white80-newsletter" }, status: "trialing", trial_start: trialStart }
+
+test("tagged links go directly to signup with the original offer", () => {
+  const trial = new URL(trialCampaignLink("spotify", "the-tape-and-the-thesis"))
+  assert.equal(trial.origin, "https://www.white80.io")
+  assert.equal(trial.pathname, "/")
+  assert.equal(trial.hash, "#signup")
+  assert.deepEqual(Object.fromEntries(trial.searchParams), {
+    utm_source: "spotify", utm_medium: "podcast", utm_campaign: "the-tape-and-the-thesis",
+  })
+  assert.equal(new URL(trialCampaignLink("referral")).searchParams.get("utm_medium"), "referral")
+})
+
+test("search classification recognizes search domains without reading their query", () => {
+  const expected = { utm_source: "search", utm_medium: "organic-search" }
+  assert.deepEqual(organicSearchCampaign("https://www.google.co.uk/search?q=private"), expected)
+  assert.deepEqual(organicSearchCampaign("https://www.bing.com/search?q=private"), expected)
+  for (const invalid of ["bad", "https://google.com.example.com", "https://white80.io", "ftp://google.com"]) {
+    assert.equal(organicSearchCampaign(invalid), null)
+  }
+})
+
+test("campaign identifiers and public pages are allowlisted", () => {
+  const unknown = { utm_source: "x", utm_medium: "name@example.test", utm_campaign: "unexpected" }
+  assert.deepEqual(readCampaign(key => unknown[key]), { utm_source: "x" })
+  assert.equal(readCampaignVisitId(visitId), visitId)
+  assert.equal(readCampaignVisitId(visitId.replace("-4abc", "-1abc")), null)
+  assert.equal(isPublicGrowthPage("/research/example"), true)
+  for (const path of ["/dashboard", "/subscribed", "/auth/login", "/researcher", "/api"]) {
+    assert.equal(isPublicGrowthPage(path), false)
+  }
+})
+
+function visitRequest(body, extra = {}) {
+  return new Request("https://www.white80.io/api/acquisition/visit", {
+    method: "POST",
+    headers: { Origin: "https://www.white80.io", "Sec-Fetch-Site": "same-origin", "Content-Type": "application/json", ...extra },
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  })
+}
+
+test("intake validates origin, body and source before storage", async () => {
+  const body = { id: visitId, utm_source: "spotify" }
+  assert.equal((await POST(visitRequest(body, { Origin: "https://other.example" }))).status, 403)
+  assert.equal((await POST(visitRequest(body, { "Sec-Fetch-Site": "cross-site" }))).status, 403)
+  assert.equal((await POST(visitRequest(body, { "Content-Type": "text/plain" }))).status, 415)
+  assert.equal((await POST(visitRequest("x".repeat(513)))).status, 413)
+  assert.equal((await POST(visitRequest("null"))).status, 400)
+  assert.equal((await POST(visitRequest({ ...body, utm_source: "unknown" }))).status, 400)
+  assert.equal(globalThis.visitWrite, undefined)
+})
+
+test("intake keeps no email or other arbitrary fields and inserts idempotently", async () => {
+  const response = await POST(visitRequest({ id: visitId, utm_source: "spotify", utm_medium: "podcast", email: "private@example.test" }))
+  assert.equal(response.status, 204)
+  assert.deepEqual(globalThis.visitWrite, {
+    table: "white80_campaign_visits", row: { id: visitId, source: "spotify", medium: "podcast", campaign: undefined },
+    options: { onConflict: "id", ignoreDuplicates: true },
+  })
+})
+
+test("checkout preserves the existing seven-day trial and copies verified shape to Stripe", async () => {
+  const form = new FormData()
+  for (const [key, value] of Object.entries({
+    email: "visitor@example.test", utm_source: "spotify", utm_medium: "podcast",
+    utm_campaign: "the-tape-and-the-thesis", campaign_visit_id: visitId,
+  })) form.set(key, value)
+  assert.equal((await startNewsletterCheckout({ status: "idle" }, form)).status, "ready")
+  assert.equal(globalThis.checkoutPayload.subscription_data.trial_period_days, 7)
+  assert.equal(globalThis.checkoutPayload.line_items[0].price_data.unit_amount, 4900)
+  assert.equal(globalThis.checkoutPayload.subscription_data.metadata.campaign_visit_id, visitId)
+  assert.equal(globalThis.checkoutPayload.metadata.utm_campaign, "the-tape-and-the-thesis")
+  form.set("utm_source", "not-allowlisted")
+  assert.equal((await startNewsletterCheckout({ status: "idle" }, form)).status, "ready")
+  assert.equal(globalThis.checkoutPayload.metadata.campaign_visit_id, undefined)
+})
+
+test("only completed newsletter trials count and the period is half-open", () => {
+  assert.equal(trialStartedAt(started, trialStart, trialStart + week), trialStart)
+  assert.equal(trialStartedAt({ ...started, status: "incomplete" }, trialStart, trialStart + week), null)
+  assert.equal(trialStartedAt({ ...started, metadata: {} }, trialStart, trialStart + week), null)
+  assert.equal(trialStartedAt(started, trialStart - week, trialStart), null)
+})
+
+test("only the first positive paid invoice in the observation counts", () => {
+  const invoice = (amount_paid, paid_at, status = "paid") => ({ amount_paid, status, status_transitions: { paid_at } })
+  const trialEnd = trialStart + week
+  const invoices = [invoice(0, trialStart), invoice(4900, trialStart + week * 2),
+    invoice(4900, trialEnd, "open"), invoice(4900, trialEnd + 1), invoice(4900, trialEnd - 1)]
+  assert.equal(firstPaidAt(invoices, trialEnd, trialEnd), null)
+  assert.equal(firstPaidAt(invoices, trialEnd, trialStart + week * 2), trialEnd + 1)
+})
+
+test("scorecard links only matching visits, dedupes trials and payer identities, and keeps immature trials separate", () => {
+  const now = trialStart + week + 100
+  const visits = [
+    { id: visitId, source: "spotify", campaign: "the-tape-and-the-thesis", visited_at: new Date((trialStart - 20) * 1000).toISOString() },
+    { id: secondVisitId, source: "x", campaign: "first-100", visited_at: new Date((trialStart - 20) * 1000).toISOString() },
+  ]
+  const subscription = { ...started, customer: "same-payer", trial_end: trialStart + week, metadata: {
+    ...started.metadata, utm_source: "spotify", utm_campaign: "the-tape-and-the-thesis", campaign_visit_id: visitId,
+  } }
+  const paid = { subscription, trialStart, paidAt: now - 30 }
+  const trials = [paid, paid,
+    { trialStart, paidAt: now - 15, subscription: { ...subscription, id: "sub_2", metadata: { ...subscription.metadata, utm_source: "x", utm_campaign: "first-100" } } },
+    { trialStart: now, paidAt: null, subscription: { ...subscription, id: "sub_3", trial_end: now + week, metadata: started.metadata } },
+  ]
+  const { totals, channels } = scoreCohort(visits, trials, now)
+  assert.equal(totals.trackedVisitors, 2)
+  assert.equal(totals.matchedTrialVisitors, 1)
+  assert.equal(totals.trials, 3)
+  assert.equal(totals.unmatchedTrials, 2)
+  assert.equal(totals.paidCustomers, 1)
+  assert.equal(totals.matchedPaidCustomers, 1)
+  assert.equal(totals.maturedTrials, 2)
+  assert.equal(totals.visitorToTrialPercent, 50)
+  assert.equal(channels.find(row => row.source === "x").paidCustomers, 0)
+  assert.equal(channels.find(row => row.source === "unattributed").maturedTrialToPaidPercent, null)
+})

@@ -2,9 +2,9 @@ export const SITE_ORIGIN="https://www.white80.io"
 export const X_HANDLE="whiteeightyy"
 export const X_PROFILE="https://x.com/"+X_HANDLE
 export function xCompose(text:string){const url=new URL("https://x.com/intent/post");url.searchParams.set("text",text);return url.href}
-export const sources=["x","linkedin","youtube","spotify","apple-podcasts","podcast","white80-email","creator","reddit"] as const
+export const sources=["x","linkedin","youtube","spotify","apple-podcasts","podcast","white80-email","creator","reddit","search","referral"] as const
 export const campaigns=["first-100","the-tape-and-the-thesis","research-guide"] as const
-const mediums=["organic-social","podcast","email","partner"]
+const mediums=["organic-social","podcast","email","partner","organic-search","referral"]
 const placements=["header","hero","pricing","research","podcast","signup"]
 export type Campaign={utm_source:string;utm_medium?:string;utm_campaign?:string}
 export function readCampaign(get:(key:string)=>unknown):Campaign|null{
@@ -13,6 +13,24 @@ export function readCampaign(get:(key:string)=>unknown):Campaign|null{
  return {utm_source:source,...(typeof medium==="string"&&mediums.includes(medium)?{utm_medium:medium}:{}),...(typeof campaign==="string"&&campaigns.some(x=>x===campaign)?{utm_campaign:campaign}:{})}
 }
 export function readPlacement(v:unknown){return typeof v==="string"&&placements.includes(v)?v:"signup"}
+export function readCampaignVisitId(value: unknown): string | null {
+  return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value) ? value : null
+}
+export function organicSearchCampaign(referrer: string): Campaign | null {
+  try {
+    const url = new URL(referrer)
+    if (!["https:", "http:"].includes(url.protocol)) return null
+    const hostname = url.hostname.toLowerCase()
+    if (/^(www\.)?(google\.(com|ca|co\.uk|com\.au)|bing\.com|duckduckgo\.com|search\.yahoo\.com)$/.test(hostname)) {
+      return { utm_source: "search", utm_medium: "organic-search" }
+    }
+  } catch {}
+  return null
+}
+export function isPublicGrowthPage(pathname: string) {
+  return pathname === "/" || pathname === "/research" || pathname.startsWith("/research/") ||
+    pathname === "/the-tape-and-the-thesis" || pathname === "/pricing"
+}
 export const articles=[
  {slug:"how-to-read-a-premarket-brief",title:"How to read a premarket brief",description:"Separate catalysts from price action and identify what would change your view.",sections:[["Start with context","Identify the economic calendar and the latest company announcements. A market move does not by itself establish its cause."],["Find the primary source","Check the date and wording of the original filing or release. Separate reported facts from interpretation."],["Write both sides","Identify the strongest argument for and against a thesis. State the observation that would invalidate it."],["Reassess","When new evidence arrives, update your thesis instead of defending the original view."]]},
  {slug:"bull-bear-base-case",title:"How to build a bull, base and bear case",description:"A repeatable framework for thinking about uncertain outcomes.",sections:[["Start with assumptions","Use the same horizon for all three cases. List assumptions about demand, margins, competition and execution."],["Make the cases distinct","The bull case describes favorable conditions; the bear case describes adverse ones; the base case is a plausible middle path, not a guarantee."],["Define invalidation","Identify evidence that would cause you to revise the thesis. Keep the distinction between a scenario and a prediction."],["Compare risk and reward","A large potential reward does not make an outcome likely. Consider downside beyond your modeled bear case."]]},
@@ -21,7 +39,10 @@ export const articles=[
 ] as const
 export function campaignLink(path:string,source:typeof sources[number],campaign:typeof campaigns[number]="first-100"){
  if(!["/","/research","/the-tape-and-the-thesis",...articles.map(a=>"/research/"+a.slug)].includes(path))throw Error("Unknown public destination")
- const url=new URL(path,SITE_ORIGIN);url.searchParams.set("utm_source",source);url.searchParams.set("utm_medium",["podcast","spotify","apple-podcasts"].includes(source)?"podcast":source==="creator"?"partner":source==="white80-email"?"email":"organic-social");url.searchParams.set("utm_campaign",campaign);return url.href
+ const url=new URL(path,SITE_ORIGIN);url.searchParams.set("utm_source",source);url.searchParams.set("utm_medium",["podcast","spotify","apple-podcasts"].includes(source)?"podcast":source==="creator"?"partner":source==="white80-email"?"email":source==="search"?"organic-search":source==="referral"?"referral":"organic-social");url.searchParams.set("utm_campaign",campaign);return url.href
+}
+export function trialCampaignLink(source: typeof sources[number], campaign: typeof campaigns[number] = "first-100") {
+  return campaignLink("/", source, campaign) + "#signup"
 }
 export function dailyDrafts(date:string){
  const n=Date.parse(date+"T12:00:00Z");if(!Number.isFinite(n))throw Error("Invalid date")

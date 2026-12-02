@@ -2,7 +2,7 @@
 
 import Stripe from "stripe"
 import { headers } from "next/headers"
-import { readCampaign,readPlacement,SITE_ORIGIN } from "@/lib/growth"
+import { readCampaign,readCampaignVisitId,readPlacement,SITE_ORIGIN } from "@/lib/growth"
 import { newsletterCheckoutKey } from "@/lib/newsletter-checkout-config"
 import { NEWSLETTER } from "@/lib/newsletter"
 
@@ -41,7 +41,8 @@ export async function startNewsletterCheckout(
   const origin = await resolveOrigin()
   const stripe = new Stripe(secretKey)
   const campaign=readCampaign(k=>formData.get(k));const placement=readPlacement(formData.get("placement"))
-  const attribution={...campaign,placement}
+  const visitId = campaign && readCampaignVisitId(formData.get("campaign_visit_id"))
+  const attribution = { ...campaign, placement, ...(visitId ? { campaign_visit_id: visitId } : {}) }
 
   try {
     const session = await stripe.checkout.sessions.create({

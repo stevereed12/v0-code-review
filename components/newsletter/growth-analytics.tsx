@@ -5,33 +5,57 @@ import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { Analytics, type BeforeSendEvent } from "@vercel/analytics/next"
 import { track } from "@vercel/analytics"
-import { readCampaign, type Campaign } from "@/lib/growth"
+import { SITE_ORIGIN, isPublicGrowthPage, organicSearchCampaign, readCampaign, readCampaignVisitId, type Campaign } from "@/lib/growth"
 
 const CAMPAIGN_KEY = "white80-campaign"
 const PLACEMENT_KEY = "white80-trial-placement"
+const VISIT_KEY = "white80-campaign-visit"
+const RECORDED_KEY = "white80-campaign-visit-recorded"
+let pendingVisit: string | null = null
 
 export function getCampaign(): Campaign | null {
   const params = new URLSearchParams(window.location.search)
-  const current = readCampaign((key) => params.get(key))
+  const current = readCampaign((key) => params.get(key)) ?? organicSearchCampaign(document.referrer)
   try {
-    if (current) {
-      sessionStorage.setItem(CAMPAIGN_KEY, JSON.stringify(current))
-      return current
-    }
-    const saved = JSON.parse(sessionStorage.getItem(CAMPAIGN_KEY) ?? "null")
-    return readCampaign((key) => saved?.[key])
+    const stored = JSON.parse(sessionStorage.getItem(CAMPAIGN_KEY) ?? "null")
+    const saved = readCampaign((key) => stored?.[key])
+    const campaign = saved ?? current
+    if (campaign && !saved) sessionStorage.setItem(CAMPAIGN_KEY, JSON.stringify(campaign))
+    return campaign
   } catch {
     return current
   }
 }
 
+function recordCampaignVisit(campaign: Campaign | null): string | null {
+  if (!campaign || window.location.origin !== SITE_ORIGIN || !isPublicGrowthPage(window.location.pathname)) return null
+  try {
+    const id = readCampaignVisitId(sessionStorage.getItem(VISIT_KEY)) ?? crypto.randomUUID()
+    sessionStorage.setItem(VISIT_KEY, id)
+    if (pendingVisit === id || sessionStorage.getItem(RECORDED_KEY) === id) return id
+    pendingVisit = id
+    void fetch("/api/acquisition/visit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, ...campaign }),
+      keepalive: true,
+    }).then(response => {
+      if (response.ok) sessionStorage.setItem(RECORDED_KEY, id)
+    }).catch(() => {}).finally(() => { if (pendingVisit === id) pendingVisit = null })
+    return id
+  } catch {
+    return null
+  }
+}
+
 export function addCheckoutAttribution(form: HTMLFormElement) {
   const campaign = getCampaign()
+  const campaignVisitId = recordCampaignVisit(campaign)
   let placement = "signup"
   try {
     placement = sessionStorage.getItem(PLACEMENT_KEY) ?? placement
   } catch {}
-  for (const [key, value] of Object.entries({ placement, ...campaign })) {
+  for (const [key, value] of Object.entries({ placement, ...campaign, campaign_visit_id: campaignVisitId ?? "" })) {
     const input = form.elements.namedItem(key)
     if (input instanceof HTMLInputElement) input.value = value
   }
@@ -47,7 +71,9 @@ function beforeSend(event: BeforeSendEvent): BeforeSendEvent | null {
 
 export function GrowthAnalytics() {
   const pathname = usePathname()
-  useEffect(() => { getCampaign() }, [pathname])
+  useEffect(() => {
+    if (pathname && isPublicGrowthPage(pathname)) recordCampaignVisit(getCampaign())
+  }, [pathname])
   useEffect(()=>{
     const handler=(event:MouseEvent)=>{const el=event.target instanceof Element?event.target.closest("[data-placement]"):null;const placement=el?.getAttribute("data-placement");if(!placement)return;trackGrowth("Trial CTA Clicked",getCampaign()?.utm_source??"untagged",placement);try{sessionStorage.setItem(PLACEMENT_KEY,placement)}catch{}}
     document.addEventListener("click",handler);return()=>document.removeEventListener("click",handler)
