@@ -21,16 +21,18 @@ const pricingRow=z.object({
   symbol:z.string().regex(/^[A-Z0-9][A-Z0-9.:-]{0,15}$/),label:z.string().min(1).max(80).regex(/^[^<>\r\n]+$/),
   value:z.number().finite().min(-5).max(10_000_000),unit:z.enum(["percent","usd-gallon","usd","points"]),
   kind:z.enum(["treasury","retail-fuel","premarket-trade","futures-trade"]),asOf:z.union([date,z.string().datetime()]),
+  reference:z.object({value:z.number().finite().positive().max(10_000_000),date,kind:z.enum(["prior-close","prior-settlement"])}).strict().optional(),
   source:z.string().min(1).max(100).regex(/^[^<>\r\n]+$/),
   sourceUrl:z.string().url().max(1024).refine(s=>{try{const u=new URL(s);return u.protocol==="https:"&&!u.username&&!u.password&&!u.hash}catch{return false}})
 }).strict().refine(row=>{
   let link:URL;try{link=new URL(row.sourceUrl)}catch{return false}
+  if(row.reference&&(row.kind==="premarket-trade"?row.reference.kind!=="prior-close":row.kind==="futures-trade"?row.reference.kind!=="prior-settlement":true))return false
   if(row.kind==="treasury")return row.unit==="percent"&&date.safeParse(row.asOf).success&&row.value<=35&&link.hostname==="home.treasury.gov"
   if(row.kind==="retail-fuel")return row.unit==="usd-gallon"&&date.safeParse(row.asOf).success&&row.value>0&&row.value<25&&link.hostname==="www.eia.gov"
   return row.value>0&&row.asOf.includes("T")&&(row.unit==="usd"||row.kind==="futures-trade"&&row.unit==="points")&&!link.search
 })
 const brief=z.object({
-  flagship:flagship.optional(),pricing:z.array(pricingRow).max(19).optional(),
+  flagship:flagship.optional(),pricing:z.array(pricingRow).max(19).optional(),pricingCapturedAt:z.string().datetime().optional(),
   executive:fullStory,market:z.array(fullStory).min(1).max(7),outlook:z.array(fullStory).min(1).max(5),
   secAnalysis:z.array(z.object({url,whatChanged:prose(550).refine(s=>s.trim().length>=30),whyItMatters:prose(550).refine(s=>s.trim().length>=30),whatToWatch:prose(550).refine(s=>s.trim().length>=30).optional()}).strict()).max(8),
   podcast,
@@ -57,12 +59,16 @@ export const researchEditionSchema=z.object({schemaVersion:z.literal(1),editionI
     const rows=ed.research.brief?.pricing
     if(!rows)return true
     const unique=new Set(rows.map(r=>r.kind+"/"+r.symbol)).size===rows.length
-    const captured=Date.parse(ed.capturedAt),day=Date.parse(ed.sessionDate+"T00:00:00Z")
+    const captured=Date.parse(ed.research.brief?.pricingCapturedAt??ed.capturedAt),day=Date.parse(ed.sessionDate+"T00:00:00Z")
     const etClock=new Intl.DateTimeFormat("en-GB",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",hourCycle:"h23"})
-    return unique&&rows.every(row=>{
+    return unique&&captured>=Date.parse(ed.capturedAt)&&eastern.format(new Date(captured))===ed.sessionDate&&rows.every(row=>{
       if(row.kind==="treasury"||row.kind==="retail-fuel"){
         const age=(day-Date.parse(row.asOf+"T00:00:00Z"))/86_400_000
         return age>=1&&age<=(row.kind==="treasury"?7:10)
+      }
+      if(row.reference){
+        const age=(day-Date.parse(row.reference.date+"T00:00:00Z"))/86_400_000
+        if(age<1||age>7)return false
       }
       const seen=new Date(row.asOf)
       return +seen<=captured&&captured-+seen<=30*60_000&&eastern.format(seen)===ed.sessionDate&&
