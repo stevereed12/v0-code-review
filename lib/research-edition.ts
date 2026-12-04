@@ -17,8 +17,20 @@ const flagship=z.object({
   vibe:z.object({headline:fullStory,contrarian:prose(950).refine(s=>s.trim().length>=85)}).strict(),
   signals:z.array(z.object({ticker,setup:prose(650).refine(s=>s.trim().length>=70),trigger:prose(440).refine(s=>s.trim().length>=45),risk:prose(440).refine(s=>s.trim().length>=45),sources:z.array(source).min(1).max(5)}).strict()).min(2).max(6),
 }).strict()
+const pricingRow=z.object({
+  symbol:z.string().regex(/^[A-Z0-9][A-Z0-9.:-]{0,15}$/),label:z.string().min(1).max(80).regex(/^[^<>\r\n]+$/),
+  value:z.number().finite().min(-5).max(10_000_000),unit:z.enum(["percent","usd-gallon","usd","points"]),
+  kind:z.enum(["treasury","retail-fuel","premarket-trade","futures-trade"]),asOf:z.union([date,z.string().datetime()]),
+  source:z.string().min(1).max(100).regex(/^[^<>\r\n]+$/),
+  sourceUrl:z.string().url().max(1024).refine(s=>{try{const u=new URL(s);return u.protocol==="https:"&&!u.username&&!u.password&&!u.hash}catch{return false}})
+}).strict().refine(row=>{
+  let link:URL;try{link=new URL(row.sourceUrl)}catch{return false}
+  if(row.kind==="treasury")return row.unit==="percent"&&date.safeParse(row.asOf).success&&row.value<=35&&link.hostname==="home.treasury.gov"
+  if(row.kind==="retail-fuel")return row.unit==="usd-gallon"&&date.safeParse(row.asOf).success&&row.value>0&&row.value<25&&link.hostname==="www.eia.gov"
+  return row.value>0&&row.asOf.includes("T")&&(row.unit==="usd"||row.kind==="futures-trade"&&row.unit==="points")&&!link.search
+})
 const brief=z.object({
-  flagship:flagship.optional(),
+  flagship:flagship.optional(),pricing:z.array(pricingRow).max(19).optional(),
   executive:fullStory,market:z.array(fullStory).min(1).max(7),outlook:z.array(fullStory).min(1).max(5),
   secAnalysis:z.array(z.object({url,whatChanged:prose(550).refine(s=>s.trim().length>=30),whyItMatters:prose(550).refine(s=>s.trim().length>=30),whatToWatch:prose(550).refine(s=>s.trim().length>=30).optional()}).strict()).max(8),
   podcast,
@@ -40,6 +52,22 @@ export const researchEditionSchema=z.object({schemaVersion:z.literal(1),editionI
     return b.market.length>=3&&b.outlook.length>=2&&r.stories.length>=2&&r.cards.length>=2&&words>=950&&
       [f.catalysts,f.rotation].every(rows=>unique(rows.map(s=>s.title)))&&unique(f.signals.map(s=>s.ticker))&&
       b.secAnalysis.every(a=>!!a.whatToWatch)
+  })
+  .refine(ed=>{
+    const rows=ed.research.brief?.pricing
+    if(!rows)return true
+    const unique=new Set(rows.map(r=>r.kind+"/"+r.symbol)).size===rows.length
+    const captured=Date.parse(ed.capturedAt),day=Date.parse(ed.sessionDate+"T00:00:00Z")
+    const etClock=new Intl.DateTimeFormat("en-GB",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",hourCycle:"h23"})
+    return unique&&rows.every(row=>{
+      if(row.kind==="treasury"||row.kind==="retail-fuel"){
+        const age=(day-Date.parse(row.asOf+"T00:00:00Z"))/86_400_000
+        return age>=1&&age<=(row.kind==="treasury"?7:10)
+      }
+      const seen=new Date(row.asOf)
+      return +seen<=captured&&captured-+seen<=30*60_000&&eastern.format(seen)===ed.sessionDate&&
+        (row.kind==="futures-trade"||(etClock.format(seen)>="04:00"&&etClock.format(seen)<"09:30"))
+    })
   })
 export const fullResearchEditionSchema=researchEditionSchema.refine(ed=>!!ed.research.brief&&ed.research.brief.secAnalysis.every(a=>!!a.whatToWatch))
 export type ResearchEdition=z.infer<typeof researchEditionSchema>
