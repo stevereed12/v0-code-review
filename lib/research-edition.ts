@@ -31,8 +31,15 @@ const pricingRow=z.object({
   if(row.kind==="retail-fuel")return row.unit==="usd-gallon"&&date.safeParse(row.asOf).success&&row.value>0&&row.value<25&&link.hostname==="www.eia.gov"
   return row.value>0&&row.asOf.includes("T")&&(row.unit==="usd"||row.kind==="futures-trade"&&row.unit==="points")&&!link.search
 })
+const reportedEvidence=z.object({url,publisher:z.enum(["Reuters","Yahoo Finance","CNBC","WSJ","Bloomberg","Morningstar"]),reportedAt:z.string().datetime()}).strict()
+const reportedMove=z.object({symbol:ticker,label:z.string().min(1).max(64).regex(/^[^<>\r\n]+$/),
+  value:z.number().finite().min(-100).max(10_000_000),unit:z.enum(["usd","points","pct-move","pct-level"]),approximate:z.boolean(),
+  evidence:z.tuple([reportedEvidence,reportedEvidence])}).strict().refine(r=>
+  r.evidence[0].publisher!==r.evidence[1].publisher&&r.evidence[0].url!==r.evidence[1].url&&
+  (r.unit==="pct-move"?Math.abs(r.value)<=100:r.value>=0)&&
+  Math.abs(Date.parse(r.evidence[0].reportedAt)-Date.parse(r.evidence[1].reportedAt))<=20*60_000)
 const brief=z.object({
-  flagship:flagship.optional(),pricing:z.array(pricingRow).max(19).optional(),pricingCapturedAt:z.string().datetime().optional(),
+  flagship:flagship.optional(),pricing:z.array(pricingRow).max(19).optional(),pricingCapturedAt:z.string().datetime().optional(),reportedTape:z.array(reportedMove).max(12).optional(),
   executive:fullStory,market:z.array(fullStory).min(1).max(7),outlook:z.array(fullStory).min(1).max(5),
   secAnalysis:z.array(z.object({url,whatChanged:prose(550).refine(s=>s.trim().length>=30),whyItMatters:prose(550).refine(s=>s.trim().length>=30),whatToWatch:prose(550).refine(s=>s.trim().length>=30).optional()}).strict()).max(8),
   podcast,
@@ -74,6 +81,15 @@ export const researchEditionSchema=z.object({schemaVersion:z.literal(1),editionI
       return +seen<=captured&&captured-+seen<=30*60_000&&eastern.format(seen)===ed.sessionDate&&
         (row.kind==="futures-trade"||(etClock.format(seen)>="04:00"&&etClock.format(seen)<"09:30"))
     })
+  })
+  .refine(ed=>{
+    const rows=ed.research.brief?.reportedTape
+    if(!rows)return true
+    const capture=Date.parse(ed.research.brief?.pricingCapturedAt??ed.capturedAt)
+    return new Set(rows.map(r=>r.symbol+"/"+r.unit)).size===rows.length&&rows.every(r=>r.evidence.every(e=>{
+      const t=new Date(e.reportedAt)
+      return +t<=capture&&capture-+t<=46*60_000&&eastern.format(t)===ed.sessionDate
+    }))
   })
 export const fullResearchEditionSchema=researchEditionSchema.refine(ed=>!!ed.research.brief&&ed.research.brief.secAnalysis.every(a=>!!a.whatToWatch))
 export type ResearchEdition=z.infer<typeof researchEditionSchema>
