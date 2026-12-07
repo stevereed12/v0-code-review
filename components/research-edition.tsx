@@ -20,10 +20,10 @@ export function ResearchView({edition,mode}:{edition:ResearchEdition|null;mode:M
  <header className="border-b border-border pb-5"><p className="font-mono text-xs text-primary">WHITE80 PRO / PUBLIC-SOURCE RESEARCH</p><h1 className="mt-3 text-4xl font-semibold sm:text-6xl">{mode==="daily"?"The Daily":mode==="rocket"?"Rocket Board":"Asymmetry Index"}</h1><p className="mt-2 text-sm text-foreground/70">{date?"Saved edition · "+date+" · Research captured "+captured:"No public-source edition available."}</p></header>
  <nav className="flex flex-wrap gap-4 text-sm">{[["morning-edition","The Daily"],["rocket-board","Rocket Board"],["asymmetry","Asymmetry Index"]].map(([path,label])=><Link key={path} className="text-primary underline" href={`/dashboard/${path}${date?"?date="+date:""}`}>{label}</Link>)}</nav>
  {mode==="daily"&&!!tape?.length&&<section className="space-y-3">
-   <h2 className="text-2xl font-semibold">Premarket · Reported Moves</h2>
+   <h2 className="text-2xl font-semibold">Premarket Pricing · Reported</h2>
    <p className="text-sm text-foreground/70">Figures cited in time-stamped coverage. These are reported snapshots, not direct exchange quotes.</p>
    <ul className="divide-y rounded-xl border p-4">{tape.map(r=><li key={r.symbol+"/"+r.unit} className="py-2">
-     <strong>{r.label} · {tapeVal(r)}</strong><div className="flex flex-wrap gap-3 text-xs">{r.evidence.map(e=><a key={e.url} href={e.url} target="_blank" rel="noopener noreferrer" className="underline">{e.publisher} · {priceTime(e.reportedAt)}</a>)}</div>
+     <strong>{r.label} · {tapeVal(r)}</strong><div className="flex flex-wrap gap-3 text-xs">{r.evidence.map(e=><a key={e.url} href={e.url} target="_blank" rel="noopener noreferrer" className="underline">{e.publisher} · {e.timeKind==="observation"?"as of":"reported"} {priceTime(e.reportedAt)}</a>)}</div>
    </li>)}</ul>
  </section>}
  {mode==="asymmetry"&&<><details open className="rounded-xl border border-border p-5"><summary className="font-semibold cursor-pointer">Understanding asymmetry · Quick guide</summary><p className="mt-3">A potential gain compared with a potential loss. An upside of 40% against downside of 10% is 4:1 reward-to-risk. Consider probabilities, horizon, and thesis invalidation. A scenario is not a maximum loss or forecast.</p></details><p className="rounded border border-border p-4 text-foreground/75">Market index and numerical equity scenarios are not scored: no licensed reference prices or calibrated inputs.</p></>}
