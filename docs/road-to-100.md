@@ -10,7 +10,7 @@ count of all traffic. Count unique currently paying customers toward 100.
 - [x] One ungated, dated daily brief sample without exposing the member archive.
 - [x] Link the sample from the homepage, research hub and podcast companion.
 - [x] Tag the sample for X, podcast and referrals. Keep the 7-day trial and existing terms unchanged.
-- [ ] Publish the first approved X excerpt from @whiteeightyy. Use the draft and tagged URL in Growth.
+- [x] Publish the [first tagged sample post on @whiteeightyy](https://x.com/whiteeightyy/status/2130317129773883482).
 - [ ] Add the podcast-tagged sample URL to show notes. Use one spoken CTA in a new episode.
 - [ ] Check attributed visits and trials before opening another channel. Run the 30-day cohort and leave trial-to-paid blank when there are no matured trials.
 - [ ] Share the referral link with a small, relevant group. No incentive or cold outreach until there is a measured baseline.
