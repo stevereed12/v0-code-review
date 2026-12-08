@@ -1,11 +1,12 @@
 export const SITE_ORIGIN="https://www.white80.io"
+export const SAMPLE_BRIEF_PATH="/sample-brief"
 export const X_HANDLE="whiteeightyy"
 export const X_PROFILE="https://x.com/"+X_HANDLE
 export function xCompose(text:string){const url=new URL("https://x.com/intent/post");url.searchParams.set("text",text);return url.href}
 export const sources=["x","linkedin","youtube","spotify","apple-podcasts","podcast","white80-email","creator","reddit","search","referral"] as const
 export const campaigns=["first-100","the-tape-and-the-thesis","research-guide"] as const
 const mediums=["organic-social","podcast","email","partner","organic-search","referral"]
-const placements=["header","hero","pricing","research","podcast","signup"]
+const placements=["header","hero","pricing","research","podcast","signup","sample-brief"]
 export type Campaign={utm_source:string;utm_medium?:string;utm_campaign?:string}
 export function readCampaign(get:(key:string)=>unknown):Campaign|null{
  const source=get("utm_source"),medium=get("utm_medium"),campaign=get("utm_campaign")
@@ -29,7 +30,7 @@ export function organicSearchCampaign(referrer: string): Campaign | null {
 }
 export function isPublicGrowthPage(pathname: string) {
   return pathname === "/" || pathname === "/research" || pathname.startsWith("/research/") ||
-    pathname === "/the-tape-and-the-thesis" || pathname === "/pricing"
+    pathname === "/the-tape-and-the-thesis" || pathname === "/pricing" || pathname === SAMPLE_BRIEF_PATH
 }
 export const articles=[
  {slug:"how-to-read-a-premarket-brief",title:"How to read a premarket brief",description:"Separate catalysts from price action and identify what would change your view.",sections:[["Start with context","Identify the economic calendar and the latest company announcements. A market move does not by itself establish its cause."],["Find the primary source","Check the date and wording of the original filing or release. Separate reported facts from interpretation."],["Write both sides","Identify the strongest argument for and against a thesis. State the observation that would invalidate it."],["Reassess","When new evidence arrives, update your thesis instead of defending the original view."]]},
@@ -38,8 +39,13 @@ export const articles=[
  {slug:"how-to-read-sec-filings",title:"How to read SEC filings for investment research",description:"Know the difference between annual reports, quarterly reports and material-event filings.",sections:[["Annual and quarterly reports","Form 10-K provides annual disclosures; Form 10-Q provides quarterly disclosures. Read risk factors, management discussion and financial statements."],["Material events","Form 8-K can disclose material events, including earnings announcements. Check the filing and its exhibits for context."],["Follow the evidence","Use SEC EDGAR to find the original filing and compare changes with prior periods. Do not rely on a headline alone."],["Separate fact and interpretation","A disclosure can support several competing explanations. Identify the uncertainties that remain."]]}
 ] as const
 export function campaignLink(path:string,source:typeof sources[number],campaign:typeof campaigns[number]="first-100"){
- if(!["/","/research","/the-tape-and-the-thesis",...articles.map(a=>"/research/"+a.slug)].includes(path))throw Error("Unknown public destination")
+ if(!["/","/research","/the-tape-and-the-thesis",SAMPLE_BRIEF_PATH,...articles.map(a=>"/research/"+a.slug)].includes(path))throw Error("Unknown public destination")
  const url=new URL(path,SITE_ORIGIN);url.searchParams.set("utm_source",source);url.searchParams.set("utm_medium",["podcast","spotify","apple-podcasts"].includes(source)?"podcast":source==="creator"?"partner":source==="white80-email"?"email":source==="search"?"organic-search":source==="referral"?"referral":"organic-social");url.searchParams.set("utm_campaign",campaign);return url.href
+}
+export const sampleDistribution = {
+  x: "Dec. 8 premarket: Nasdaq-100 futures +0.44%, but Tesla was still sliding. An index bounce and a company-specific selloff can tell very different stories. See how we separate price, catalyst, and what would change the read. Free sample: " + campaignLink(SAMPLE_BRIEF_PATH, "x"),
+  podcast: campaignLink(SAMPLE_BRIEF_PATH, "podcast"),
+  referral: campaignLink(SAMPLE_BRIEF_PATH, "referral"),
 }
 export function trialCampaignLink(source: typeof sources[number], campaign: typeof campaigns[number] = "first-100") {
   return campaignLink("/", source, campaign) + "#signup"

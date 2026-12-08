@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { registerHooks } from "node:module"
 import { test } from "node:test"
-import { isPublicGrowthPage, organicSearchCampaign, readCampaign, readCampaignVisitId, trialCampaignLink } from "../lib/growth.ts"
+import { isPublicGrowthPage, organicSearchCampaign, readCampaign, readCampaignVisitId, readPlacement, SAMPLE_BRIEF_PATH, sampleDistribution, trialCampaignLink } from "../lib/growth.ts"
 import { firstPaidAt, scoreCohort, trialStartedAt } from "../scripts/growth-cohort.mjs"
 import { hasIsolatedPreviewDatabase, newsletterCheckoutKey, vercelPreviewOrigins } from "../lib/newsletter-checkout-config.ts"
 
@@ -29,6 +29,21 @@ const secondVisitId = "87654321-1234-4abc-8def-123456789abc"
 const trialStart = 1800000000
 const week = 604800
 const started = { id: "sub_1", metadata: { product_id: "white80-newsletter" }, status: "trialing", trial_start: trialStart }
+
+test("public sample uses distinct, allowed first-touch channels and a recognized trial placement", () => {
+  assert.equal(isPublicGrowthPage(SAMPLE_BRIEF_PATH), true)
+  assert.equal(isPublicGrowthPage(SAMPLE_BRIEF_PATH + "/private"), false)
+  assert.equal(readPlacement("sample-brief"), "sample-brief")
+  const link = sampleDistribution.x.split(" ").at(-1)
+  assert.ok(sampleDistribution.x.length - link.length + 23 <= 280)
+  for (const [source, href] of Object.entries({ x: link, podcast: sampleDistribution.podcast, referral: sampleDistribution.referral })) {
+    const url = new URL(href)
+    assert.equal(url.origin, "https://www.white80.io")
+    assert.equal(url.pathname, SAMPLE_BRIEF_PATH)
+    assert.equal(readCampaign(k => url.searchParams.get(k))?.utm_source, source)
+    assert.equal(url.searchParams.get("utm_campaign"), "first-100")
+  }
+})
 
 test("preview accounts require both a test Stripe key and a non-production Supabase ref", () => {
   const productionRef = "koxzzwklkuwujzdnxjdq"
