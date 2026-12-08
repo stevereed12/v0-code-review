@@ -2,7 +2,7 @@ import {z} from "zod"
 import {morningEditionSchema} from "./morning-edition"
 const date=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s=>{const d=new Date(s+"T12:00:00Z");return Number.isFinite(+d)&&d.toISOString().slice(0,10)===s})
 const ticker=z.string().regex(/^[A-Z][A-Z0-9.-]{0,9}$/)
-const url=z.string().url().max(2048).refine(s=>{try{const u=new URL(s);return u.protocol==="https:"&&!u.username&&!u.password&&["sec.gov","bls.gov","bea.gov","federalreserve.gov","treasury.gov","census.gov","eia.gov","ismworld.org","cmegroup.com","cboe.com","nyse.com","nist.gov","energy.gov","nvidia.com","amd.com","intel.com","tsmc.com","asml.com","microsoft.com","blog.google","deepmind.google","openai.com","anthropic.com","arxiv.org","nasdaq.com","bis.gov","commerce.gov","fda.gov","investors.micron.com","investor.marvell.com","investors.broadcom.com","investor.seagate.com","investor.lumentum.com","investor.fb.com","abc.xyz","reuters.com","finance.yahoo.com","cnbc.com","investing.com","wsj.com","bloomberg.com","morningstar.com","investopedia.com","wiseview.ai"].some(d=>u.hostname===d||u.hostname.endsWith("."+d))}catch{return false}})
+const url=z.string().url().max(2048).refine(s=>{try{const u=new URL(s);return u.protocol==="https:"&&!u.username&&!u.password&&["sec.gov","bls.gov","bea.gov","federalreserve.gov","treasury.gov","census.gov","eia.gov","ismworld.org","cmegroup.com","cboe.com","nyse.com","nist.gov","energy.gov","nvidia.com","amd.com","intel.com","tsmc.com","asml.com","microsoft.com","blog.google","deepmind.google","openai.com","anthropic.com","arxiv.org","nasdaq.com","bis.gov","commerce.gov","fda.gov","investors.micron.com","investor.marvell.com","investors.broadcom.com","investor.seagate.com","investor.lumentum.com","investor.fb.com","abc.xyz","reuters.com","finance.yahoo.com","cnbc.com","investing.com","wsj.com","bloomberg.com","morningstar.com","investopedia.com","wiseview.ai","barrons.com","apnews.com"].some(d=>u.hostname===d||u.hostname.endsWith("."+d))}catch{return false}})
 const source=z.object({url,title:z.string().min(1).max(300),source:z.string().min(1).max(150)})
 const filing=source.extend({ticker,date,form:z.enum(["8-K","10-Q","10-K","6-K","20-F"])})
 const prose=(max:number)=>z.string().min(1).max(max).refine(s=>!/[<>$%]/.test(s)&&!/https?:|\b\d+(?:[.,]\d+)*\s+(?:percent|basis points?|bps|dollars?|million|billion|trillion)\b/i.test(s))
@@ -31,7 +31,7 @@ const pricingRow=z.object({
   if(row.kind==="retail-fuel")return row.unit==="usd-gallon"&&date.safeParse(row.asOf).success&&row.value>0&&row.value<25&&link.hostname==="www.eia.gov"
   return row.value>0&&row.asOf.includes("T")&&(row.unit==="usd"||row.kind==="futures-trade"&&row.unit==="points")&&!link.search
 })
-const reportedEvidence=z.object({url,publisher:z.enum(["Reuters","Yahoo Finance","CNBC","WSJ","Bloomberg","Morningstar","Investopedia","WiseView"]),reportedAt:z.string().datetime(),timeKind:z.enum(["observation","report"]).optional()}).strict()
+const reportedEvidence=z.object({url,publisher:z.enum(["Reuters","Yahoo Finance","CNBC","WSJ","Bloomberg","Morningstar","Investopedia","WiseView","Barron's","Associated Press"]),reportedAt:z.string().datetime(),timeKind:z.enum(["observation","report"]).optional()}).strict()
 const reportedMove=z.object({symbol:ticker,label:z.string().min(1).max(64).regex(/^[^<>\r\n]+$/),
   value:z.number().finite().min(-100).max(10_000_000),unit:z.enum(["usd","points","pct-move","pct-level"]),approximate:z.boolean(),
   evidence:z.array(reportedEvidence).min(1).max(2)}).strict().refine(r=>
