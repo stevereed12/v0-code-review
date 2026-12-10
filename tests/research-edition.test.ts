@@ -52,3 +52,57 @@ test("flagship gate enforces editorial coverage and depth without breaking older
  assert.equal(researchEditionSchema.safeParse({...ed,research:{...ed.research,brief:{...ed.research.brief,flagship:{...flagship,signals:[flagship.signals[0]]}}}}).success,false)
  assert.equal(researchEditionSchema.safeParse(full).success,true)
 })
+
+const metricSource={asOf:"2026-11-26T17:30:00Z",source:"Consensus feed",sourceUrl:"https://research.example.com/test"}
+const liveQuote={...metricSource,asOf:"2026-11-27T12:57:00Z",kind:"report",value:80}
+const quant=[{symbol:"TEST",quote:liveQuote,metrics:[
+  {...metricSource,symbol:"TEST",metric:"target",value:100},
+  {...metricSource,symbol:"TEST",metric:"rating",value:"Moderate Buy"},
+  {...metricSource,symbol:"TEST",metric:"analysts",value:12},
+  {...metricSource,symbol:"TEST",metric:"trailingPE",value:19.5},
+  {...metricSource,symbol:"TEST",metric:"forwardPE",value:15.25},
+  {...metricSource,symbol:"TEST",metric:"eps",value:-0.25,periodEnd:"2026-12-31"},
+]}]
+const pastMarket={capturedAt:"2026-11-25T13:00:00Z",pricing:[{
+  symbol:"ES",label:"S&P 500 futures",value:6600,unit:"points",kind:"futures-trade",asOf:"2026-11-25T12:58:00Z",
+  reference:{value:6580,date:"2026-11-24",kind:"prior-settlement"},source:"CME",sourceUrl:"https://www.cmegroup.com/markets/equities.html",
+}],reportedTape:[{
+  symbol:"TEST",label:"Test shares",value:75,unit:"usd",approximate:false,
+  evidence:[{publisher:"Reuters",url:"https://www.reuters.com/markets/example/",reportedAt:"2026-11-25T12:55:00Z",timeKind:"observation"}],
+}]}
+const withMarket=(extras:Record<string,unknown>)=>({...noMaterial,research:{...noMaterial.research,brief:{...noMaterial.research.brief,...extras}}})
+
+test("ticker research and the dated market snapshot are optional and survive both schema paths",()=>{
+  const archived=researchEditionSchema.parse(noMaterial)
+  assert.deepEqual(archived,noMaterial)
+  const current=withMarket({quant,lastVerifiedMarket:pastMarket})
+  assert.deepEqual(fullResearchEditionSchema.parse(current),current)
+  assert.deepEqual(storedEditionSchema.parse(current),current)
+  const fallback=withMarket({quant:[{symbol:"TEST",quote:{...liveQuote,kind:"last-verified",asOf:pastMarket.capturedAt},metrics:[]}],lastVerifiedMarket:pastMarket})
+  assert.deepEqual(researchEditionSchema.parse(fallback),fallback)
+  assert.equal(researchEditionSchema.safeParse(withMarket({quant:[{symbol:"TEST",metrics:[]}]})).success,true)
+  assert.equal(researchEditionSchema.safeParse(withMarket({quant:[{symbol:"TEST",metrics:[{...metricSource,symbol:"TEST",metric:"eps",value:0}]}]})).success,true)
+})
+
+test("ticker and snapshot schemas reject wrong types, future data, unsafe links and unknown keys",()=>{
+  const row=quant[0],target=row.metrics[0]
+  for(const bad of [
+    {quant:[row,row]},
+    {quant:[{...row,upside:25}]},
+    {quant:[{...row,quote:{...liveQuote,value:0}}]},
+    {quant:[{...row,quote:{...liveQuote,asOf:"2026-11-26T12:57:00Z"}}]},
+    {quant:[{...row,quote:{...liveQuote,sourceUrl:"https://user:secret@research.example.com/test"}}]},
+    {quant:[{...row,metrics:[target,target]}]},
+    {quant:[{...row,metrics:[{...target,symbol:"OTHER"}]}]},
+    {quant:[{...row,metrics:[{...target,value:"100"}]}]},
+    {quant:[{...row,metrics:[{...target,periodEnd:"2026-12-31"}]}]},
+    {quant:[{...row,metrics:[{...target,metric:"eps",periodEnd:"2026-11-31"}]}]},
+    {quant:[{...row,metrics:[{...target,metric:"analysts",value:2.5}]}]},
+    {quant:[{...row,metrics:[{...target,asOf:"2026-11-27T13:01:00Z"}]}]},
+    {quant,pricingCapturedAt:"2026-11-27T12:59:00Z"},
+    {lastVerifiedMarket:{...pastMarket,capturedAt:"2026-11-27T13:00:00Z"}},
+    {lastVerifiedMarket:{...pastMarket,pricing:[{...pastMarket.pricing[0],asOf:"2026-11-25T13:01:00Z"}]}},
+    {lastVerifiedMarket:{...pastMarket,reportedTape:[{...pastMarket.reportedTape[0],evidence:[{...pastMarket.reportedTape[0].evidence[0],url:"http://www.reuters.com/markets/example/"}]}]}},
+    {lastVerifiedMarket:{...pastMarket,current:true}},
+  ])assert.equal(storedEditionSchema.safeParse(withMarket(bad)).success,false,JSON.stringify(bad))
+})

@@ -38,8 +38,36 @@ const reportedMove=z.object({symbol:ticker,label:z.string().min(1).max(64).regex
   (r.evidence.length===1||r.evidence[0].publisher!==r.evidence[1].publisher&&r.evidence[0].url!==r.evidence[1].url)&&
   (r.unit==="pct-move"?Math.abs(r.value)<=100:r.value>=0)&&
   (r.evidence.length===1||Math.abs(Date.parse(r.evidence[0].reportedAt)-Date.parse(r.evidence[1].reportedAt))<=20*60_000))
+const timestamp=z.string().datetime()
+const quantSource={
+  asOf:timestamp,
+  source:z.string().min(1).max(100).regex(/^[^<>\r\n]+$/).refine(s=>!!s.trim()),
+  sourceUrl:z.string().url().max(1024).refine(s=>{
+    try{const u=new URL(s);return u.protocol==="https:"&&!u.username&&!u.password&&!u.search&&!u.hash}catch{return false}
+  }),
+}
+const metricValue=z.number().finite().min(-1_000_000).max(1_000_000)
+const researchMetric=z.discriminatedUnion("metric",[
+  z.object({...quantSource,symbol:ticker,metric:z.literal("target"),value:metricValue.positive()}).strict(),
+  z.object({...quantSource,symbol:ticker,metric:z.literal("rating"),value:z.string().min(1).max(64).regex(/^[^<>\r\n]+$/).refine(s=>!!s.trim())}).strict(),
+  z.object({...quantSource,symbol:ticker,metric:z.literal("analysts"),value:z.number().int().min(1).max(1000)}).strict(),
+  z.object({...quantSource,symbol:ticker,metric:z.literal("trailingPE"),value:metricValue.positive()}).strict(),
+  z.object({...quantSource,symbol:ticker,metric:z.literal("forwardPE"),value:metricValue.positive()}).strict(),
+  z.object({...quantSource,symbol:ticker,metric:z.literal("eps"),value:metricValue,periodEnd:date.optional()}).strict(),
+])
+const tickerResearch=z.object({
+  symbol:ticker,
+  quote:z.object({...quantSource,value:z.number().finite().positive().max(10_000_000),kind:z.enum(["trade","observation","report","last-verified"])}).strict().optional(),
+  metrics:z.array(researchMetric).max(6),
+}).strict().refine(row=>row.metrics.every(m=>m.symbol===row.symbol)&&new Set(row.metrics.map(m=>m.metric)).size===row.metrics.length)
+const lastVerifiedMarket=z.object({
+  capturedAt:timestamp,
+  pricing:z.array(pricingRow).max(19),
+  reportedTape:z.array(reportedMove).max(24),
+}).strict()
 const brief=z.object({
   flagship:flagship.optional(),pricing:z.array(pricingRow).max(19).optional(),pricingCapturedAt:z.string().datetime().optional(),reportedTape:z.array(reportedMove).max(24).optional(),
+  quant:z.array(tickerResearch).max(24).optional(),lastVerifiedMarket:lastVerifiedMarket.optional(),
   executive:fullStory,market:z.array(fullStory).min(1).max(7),outlook:z.array(fullStory).min(1).max(5),
   secAnalysis:z.array(z.object({url,whatChanged:prose(550).refine(s=>s.trim().length>=30),whyItMatters:prose(550).refine(s=>s.trim().length>=30),whatToWatch:prose(550).refine(s=>s.trim().length>=30).optional()}).strict()).max(8),
   podcast,
@@ -95,6 +123,34 @@ export const researchEditionSchema=z.object({schemaVersion:z.literal(1),editionI
       return clock>="04:00"&&clock<"09:30"&&+t<=capture&&capture-+t<=(early?150:90)*60_000&&eastern.format(t)===ed.sessionDate
     }))
   })
+  .refine(ed=>{
+    const b=ed.research.brief
+    if(!b?.quant&&!b?.lastVerifiedMarket)return true // Existing archive rows keep their original validation.
+    const capture=Date.parse(b.pricingCapturedAt??ed.capturedAt)
+    if(!Number.isFinite(capture)||capture<Date.parse(ed.capturedAt)||eastern.format(capture)!==ed.sessionDate)return false
+    const observedBy=(asOf:string,cutoff:number)=>Date.parse(asOf)<=cutoff
+    if(b.quant){
+      if(new Set(b.quant.map(r=>r.symbol)).size!==b.quant.length)return false
+      for(const {quote,metrics} of b.quant){
+        if(metrics.some(m=>!observedBy(m.asOf,capture)))return false
+        if(!quote)continue
+        const observed=Date.parse(quote.asOf)
+        if(!Number.isFinite(observed)||observed>capture)return false
+        if(quote.kind==="last-verified"?observed===capture:eastern.format(observed)!==ed.sessionDate)return false
+      }
+    }
+    const old=b.lastVerifiedMarket
+    if(!old)return true
+    const cutoff=Date.parse(old.capturedAt)
+    if(!(cutoff<capture))return false
+    const snapshotDate=eastern.format(cutoff)
+    return new Set(old.pricing.map(r=>r.kind+"/"+r.symbol)).size===old.pricing.length&&
+      old.pricing.every(r=>(r.asOf.includes("T")?observedBy(r.asOf,cutoff):r.asOf<=snapshotDate)&&
+        (!r.reference||r.reference.date<snapshotDate))&&
+      new Set(old.reportedTape.map(r=>r.symbol+"/"+r.unit)).size===old.reportedTape.length&&
+      old.reportedTape.every(r=>r.evidence.every(e=>observedBy(e.reportedAt,cutoff)))
+  })
 export const fullResearchEditionSchema=researchEditionSchema.refine(ed=>!!ed.research.brief&&ed.research.brief.secAnalysis.every(a=>!!a.whatToWatch))
 export type ResearchEdition=z.infer<typeof researchEditionSchema>
+export type TickerResearch=z.infer<typeof tickerResearch>
 export const storedEditionSchema=z.union([researchEditionSchema,morningEditionSchema])
