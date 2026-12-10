@@ -61,24 +61,32 @@ export function addCheckoutAttribution(form: HTMLFormElement) {
   }
 }
 
+function isGridPath(pathname: string | null | undefined): boolean {
+  return pathname === "/grid" || !!pathname?.startsWith("/grid/")
+}
+
 function beforeSend(event: BeforeSendEvent): BeforeSendEvent | null {
   const url = new URL(event.url, window.location.origin)
   url.search = ""
   url.hash = ""
+  if (isGridPath(url.pathname)) return null
   if (event.type === "pageview" && /^\/(auth|account|dashboard|onboarding|subscribed|checkout)(\/|$)/.test(url.pathname)) return null
   return { ...event, url: url.toString() }
 }
 
 export function GrowthAnalytics() {
   const pathname = usePathname()
+  const grid = isGridPath(pathname)
   useEffect(() => {
-    if (pathname && isPublicGrowthPage(pathname)) recordCampaignVisit(getCampaign())
-  }, [pathname])
+    if (pathname && !grid && isPublicGrowthPage(pathname)) recordCampaignVisit(getCampaign())
+  }, [pathname, grid])
   useEffect(()=>{
+    if (grid) return
     const handler=(event:MouseEvent)=>{const el=event.target instanceof Element?event.target.closest("[data-placement]"):null;const placement=el?.getAttribute("data-placement");if(!placement)return;trackGrowth("Trial CTA Clicked",getCampaign()?.utm_source??"untagged",placement);try{sessionStorage.setItem(PLACEMENT_KEY,placement)}catch{}}
     document.addEventListener("click",handler);return()=>document.removeEventListener("click",handler)
-  },[])
-  return process.env.NODE_ENV === "production" ? <Analytics beforeSend={beforeSend} /> : null
+  },[grid])
+  if (grid || process.env.NODE_ENV !== "production") return null
+  return <Analytics beforeSend={beforeSend} />
 }
 
 export function trackGrowth(event: string, channel: string, placement: string) {

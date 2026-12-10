@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test:morning": "node scripts/test-morning.mjs"
+    "test:morning": "node scripts/test-morning.mjs",
+    "test:grid": "node scripts/test-grid.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.96.0",
