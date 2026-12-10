@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import {test} from "node:test"
-import {storedEditionSchema,researchEditionSchema,fullResearchEditionSchema} from "../lib/research-edition"
+import {storedEditionSchema,researchEditionSchema,fullResearchEditionSchema,isDataUnavailable,isPricingUnavailable,targetProviderLabel} from "../lib/research-edition"
 const source={url:"https://www.sec.gov/Archives/edgar/data/1/test.htm",title:"Issuer filing",source:"SEC EDGAR"}
 const sample={schemaVersion:1,editionId:"white80-2026-11-27",sessionDate:"2026-11-27",capturedAt:"2026-11-27T13:00:00.000Z",research:{mode:"public-source",stories:[],cards:[{ticker:"TEST",why:"Filing published",bullCase:"Demand could rise",bearCase:"Demand may fade",invalidation:"Weak guidance",sources:[source]}],filings:[{...source,ticker:"TEST",date:"2026-11-26",form:"8-K"}],limitations:["No live quotes"]}}
 test("public-source edition contains no fabricated quote fields",()=>{assert.equal(storedEditionSchema.safeParse(sample).success,true);assert.equal(researchEditionSchema.safeParse({...sample,research:{...sample.research,cards:[{...sample.research.cards[0],why:"Trades at $99"}]}}).success,false);assert.equal(researchEditionSchema.safeParse({...sample,research:{...sample.research,filings:[]}}).success,false)})
@@ -105,4 +105,44 @@ test("ticker and snapshot schemas reject wrong types, future data, unsafe links 
     {lastVerifiedMarket:{...pastMarket,reportedTape:[{...pastMarket.reportedTape[0],evidence:[{...pastMarket.reportedTape[0].evidence[0],url:"http://www.reuters.com/markets/example/"}]}]}},
     {lastVerifiedMarket:{...pastMarket,current:true}},
   ])assert.equal(storedEditionSchema.safeParse(withMarket(bad)).success,false,JSON.stringify(bad))
+})
+
+const yahooChart="https://query1.finance.yahoo.com/v8/finance/chart/TEST?interval=1m&range=5d&includePrePost=true&events=div%2Csplits"
+const treasuryCsv="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv"
+const provenanceEdition=withMarket({
+  lateCaptureAt:"2026-11-27T13:00:00.000Z",
+  hygiene:{stale:true,notes:["data unavailable"]},
+  pricingCapturedAt:"2026-11-27T13:00:00.000Z",
+  pricing:[
+    {symbol:"SPY",label:"SPY · S&P 500 ETF",value:500.12,unit:"usd",kind:"premarket-trade",asOf:"2026-11-27T12:55:00.000Z",
+      reference:{value:498,date:"2026-11-26",kind:"prior-close"},source:"Yahoo Finance",sourceUrl:yahooChart,
+      retrievedAt:"2026-11-27T13:00:00.000Z",session:"premarket",hygiene:"data unavailable",lateCaptureAt:"2026-11-27T13:00:00.000Z"},
+    {symbol:"US10Y",label:"U.S. Treasury 10-year (stale curve, expected 2026-11-20)",value:4.1,unit:"percent",kind:"treasury",asOf:"2026-11-20",
+      source:"treasury.gov",sourceUrl:treasuryCsv,retrievedAt:"2026-11-27T13:00:00.000Z",session:"close",stale:true,expectedAsOf:"2026-11-20"},
+  ],
+  quant:[{symbol:"TEST",quote:{...liveQuote,kind:"trade",source:"Yahoo Finance",sourceUrl:yahooChart,retrievedAt:"2026-11-27T13:00:00.000Z",session:"premarket"},
+    metrics:[{...metricSource,symbol:"TEST",metric:"target",value:100,source:"Yahoo Finance consensus",sourceUrl:"https://finance.yahoo.com/quote/TEST/analysis",retrievedAt:"2026-11-26T18:00:00.000Z"}]}],
+})
+const degraded={...provenanceEdition,research:{...provenanceEdition.research,limitations:[...provenanceEdition.research.limitations,"Pricing unavailable: missing a sourced premarket stock/ETF dollar price.","data unavailable"]}}
+
+test("old editions still validate and new provenance fields stay optional",async()=>{
+  assert.equal(storedEditionSchema.safeParse(noMaterial).success,true)
+  assert.equal(fullResearchEditionSchema.safeParse(withMarket({quant})).success,true)
+  assert.equal(isDataUnavailable("Data unavailable"),true)
+  assert.equal(isPricingUnavailable(degraded.research.limitations[1]),true)
+  assert.equal(targetProviderLabel("Yahoo Finance consensus","Consensus target"),"Yahoo Finance consensus")
+  for(const schema of [researchEditionSchema,fullResearchEditionSchema,storedEditionSchema]){
+    const parsed=schema.safeParse(degraded)
+    assert.equal(parsed.success,true,parsed.success?"":parsed.error.issues.map(issue=>issue.path.join(".")+" "+issue.message).join("; "))
+  }
+  const older=structuredClone(degraded) as unknown as {research:{brief:{pricing:Array<Record<string,unknown>>}}}
+  const treasury=older.research.brief.pricing.find(row=>row.kind==="treasury")
+  if(!treasury)throw new Error("missing treasury row")
+  treasury.asOf="2026-11-19"
+  assert.equal(researchEditionSchema.safeParse(older).success,false)
+  const secret="test-secret-".repeat(4)
+  const dep={secret,now:()=>new Date("2026-11-27T13:15:00Z"),insert:async()=>{throw Error("Unexpected insert")},existingHash:async()=>{throw Error("Unexpected read")}}
+  const req=(body:unknown)=>new Request("https://www.white80.io/api/internal/morning-edition",{method:"PUT",headers:{authorization:"Bearer "+secret,"content-type":"application/json"},body:JSON.stringify(body)})
+  assert.equal((await ingestMorningEdition(req(noMaterial),dep,{validateOnly:true})).status,200)
+  assert.equal((await ingestMorningEdition(req(degraded),dep,{validateOnly:true})).status,200)
 })

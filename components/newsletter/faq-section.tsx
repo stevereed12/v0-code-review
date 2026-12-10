@@ -15,6 +15,10 @@ const QUESTIONS = [
     a: `Yes, anytime. Cancel during the ${NEWSLETTER.trialDays}-day trial and you won't be charged. Cancel after and you keep access through the end of your billing period.`,
   },
   {
+    q: "How do I unsubscribe from the emails?",
+    a: "Use the unsubscribe link at the bottom of any daily brief. That stops email to that address and does not cancel a paid membership or change billing.",
+  },
+  {
     q: "What happens after the free trial?",
     a: "Your subscription continues at $49/month on the card you added at checkout, unless you cancel first.",
   },

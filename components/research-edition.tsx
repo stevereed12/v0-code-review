@@ -1,4 +1,4 @@
-import type {ResearchEdition,TickerResearch} from "@/lib/research-edition"
+import {DATA_UNAVAILABLE,isDataUnavailable,isPricingUnavailable,targetProviderLabel,type ResearchEdition,type TickerResearch} from "@/lib/research-edition"
 import Link from "next/link"
 import ScenarioCalculator from "@/components/asymmetry/scenario-calculator"
 type Mode="daily"|"rocket"|"asymmetry"
@@ -11,6 +11,12 @@ const usd=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",minimum
 const percent=new Intl.NumberFormat("en-US",{signDisplay:"exceptZero",minimumFractionDigits:2,maximumFractionDigits:2})
 const multiples=new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:4})
 const quoteKind={trade:"Premarket trade",observation:"Published premarket snapshot",report:"Published premarket report","last-verified":"Last verified, not current"} as const
+function hygieneNotes(hygiene:NonNullable<Brief["hygiene"]>|undefined):string[]{
+  if(!hygiene)return []
+  if(typeof hygiene==="string")return [hygiene]
+  if(Array.isArray(hygiene))return [...hygiene]
+  return hygiene.notes??[]
+}
 const metricLabels={target:"Consensus target",rating:"Consensus rating",analysts:"Analyst count",trailingPE:"Trailing P/E",forwardPE:"Forward P/E",eps:"Consensus EPS estimate"} as const
 
 function TickerFields({symbol,row}:{symbol:string;row?:TickerResearch}){
@@ -21,7 +27,7 @@ function TickerFields({symbol,row}:{symbol:string;row?:TickerResearch}){
     const metric=byMetric.get(key as keyof typeof metricLabels)
     if(!metric)return {label}
     switch(metric.metric){
-      case "target": return {label,value:usd.format(metric.value),evidence:metric}
+      case "target": return {label:targetProviderLabel(metric.source,label),value:usd.format(metric.value),evidence:metric}
       case "eps": return {label,value:usd.format(metric.value),evidence:metric,
         note:metric.periodEnd?<>Period ending <time dateTime={metric.periodEnd}>{metric.periodEnd}</time></>:"Period end not verified"}
       case "trailingPE": case "forwardPE": return {label,value:multiples.format(metric.value)+"×",evidence:metric}
@@ -38,7 +44,9 @@ function TickerFields({symbol,row}:{symbol:string;row?:TickerResearch}){
   return <dl aria-label={`${symbol} ticker research`} className="grid gap-3 rounded-lg border border-border p-3 text-sm sm:grid-cols-2">
     {fields.map(({label,value,evidence,note})=><div key={label}>
       <dt className="text-xs text-foreground/70">{label}</dt>
-      <dd className="font-semibold">{value??"Not verified"}</dd>
+      <dd className="font-semibold">{value??DATA_UNAVAILABLE}</dd>
+      {isDataUnavailable(value)&&<dd className="text-xs font-semibold uppercase">data unavailable</dd>}
+      {evidence&&"stale" in evidence&&evidence.stale&&<dd className="text-xs font-semibold uppercase">Stale</dd>}
       {note&&<dd className="text-xs text-foreground/70">{note}</dd>}
       {evidence&&<dd className="text-xs text-foreground/70">
         <a className="underline" href={evidence.sourceUrl} target="_blank" rel="noopener noreferrer">{evidence.source}</a>
@@ -66,8 +74,8 @@ export function ResearchView({edition,mode}:{edition:ResearchEdition|null;mode:M
    new Intl.NumberFormat("en-US",{maximumFractionDigits:4,signDisplay:r.unit==="pct-move"?"exceptZero":"auto"}).format(r.value)+
    (r.unit.startsWith("pct-")?"%":r.unit==="points"?" pts":"")
  const priceRows=(rows:NonNullable<Brief["pricing"]>,historical=false)=><dl className="divide-y rounded-xl border p-4">{rows.map(r=><div key={r.kind+"/"+r.symbol} className="flex items-start justify-between gap-4 py-2">
-   <dt>{r.label}<br/><span className="text-xs">{historical?<time dateTime={r.asOf}>{observationDate(r.asOf)}</time>:priceTime(r.asOf)} · <a className="underline" href={r.sourceUrl}>{r.source}</a></span></dt>
-   <dd className="whitespace-nowrap font-semibold">{priceVal(r)}{r.reference&&<><br/><span className="text-xs font-normal">{percent.format((r.value/r.reference.value-1)*100)}% vs {r.reference.kind==="prior-close"?"prior close":"prior settlement"}{historical&&<> (<time dateTime={r.reference.date}>{r.reference.date}</time>)</>}</span></>}</dd>
+   <dt>{r.label}<br/><span className="text-xs">{historical?<time dateTime={r.asOf}>{observationDate(r.asOf)}</time>:priceTime(r.asOf)} · <a className="underline" href={r.sourceUrl}>{r.source}</a>{r.lateCaptureAt&&<> · Late capture <time dateTime={r.lateCaptureAt}>{observationDate(r.lateCaptureAt)}</time></>}{typeof r.hygiene==="string"&&isDataUnavailable(r.hygiene)&&<> · {DATA_UNAVAILABLE}</>}</span></dt>
+   <dd className="whitespace-nowrap font-semibold">{priceVal(r)}{r.stale&&<span className="ml-2 inline-block rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">Stale</span>}{r.reference&&<><br/><span className="text-xs font-normal">{percent.format((r.value/r.reference.value-1)*100)}% vs {r.reference.kind==="prior-close"?"prior close":"prior settlement"}{historical&&<> (<time dateTime={r.reference.date}>{r.reference.date}</time>)</>}</span></>}</dd>
  </div>)}</dl>
  const reportedRows=(rows:NonNullable<Brief["reportedTape"]>,historical=false)=><ul className="divide-y rounded-xl border p-4">{rows.map(r=><li key={r.symbol+"/"+r.unit} className="py-2">
    <strong>{r.label} · {tapeVal(r)}</strong><div className="flex flex-wrap gap-3 text-xs">{r.evidence.map(e=><a key={e.url} href={e.url} target="_blank" rel="noopener noreferrer" className="underline">{e.publisher} · {e.timeKind==="observation"?"as of":"reported"} {historical?<time dateTime={e.reportedAt}>{observationDate(e.reportedAt)}</time>:priceTime(e.reportedAt)}</a>)}</div>
@@ -84,7 +92,8 @@ export function ResearchView({edition,mode}:{edition:ResearchEdition|null;mode:M
  {mode==="rocket"&&<p className="rounded border border-border p-4 text-foreground/75">Qualitative catalyst watchlist, not a numeric ranking. {quant?"Ticker figures come from dated sources and are not ranking inputs.":"No licensed price or volume data is available."}</p>}
  {mode==="daily"&&brief&&<>
    {stories("Executive Brief",[brief.executive])}
-   {prices&&<section className="space-y-3"><h2 className="text-2xl font-semibold">Market Pricing</h2>{prices.length?priceRows(prices):<p>No verified pricing observations were available.</p>}{(!prices.some(r=>r.kind==="premarket-trade")||!prices.some(r=>r.kind==="futures-trade"))&&<p className="text-sm">Missing from this edition · {["premarket-trade","futures-trade"].filter(k=>!prices.some(r=>r.kind===k)).map(k=>k==="premarket-trade"?"premarket stock prices":"futures prices").join(" and ")}.</p>}</section>}
+   {data.limitations.filter(isPricingUnavailable).map(s=><p key={s} className="rounded-lg border border-border bg-card px-4 py-3 text-sm font-semibold">{s}</p>)}
+   {prices&&<section className="space-y-3"><h2 className="text-2xl font-semibold">Market Pricing</h2>{brief.lateCaptureAt&&<p className="text-sm font-semibold">Late capture <time dateTime={brief.lateCaptureAt}>{observationDate(brief.lateCaptureAt)}</time></p>}{hygieneNotes(brief.hygiene).map(note=><p key={note} className="text-sm font-semibold">{isDataUnavailable(note)?DATA_UNAVAILABLE:note}</p>)}{brief.hygiene&&typeof brief.hygiene==="object"&&!Array.isArray(brief.hygiene)&&brief.hygiene.stale&&<p className="text-sm font-semibold uppercase">Stale</p>}{prices.length?priceRows(prices):<p className="font-semibold">{DATA_UNAVAILABLE}. No verified pricing observations were available.</p>}{(!prices.some(r=>r.kind==="premarket-trade")||!prices.some(r=>r.kind==="futures-trade"))&&<p className="text-sm font-semibold">{DATA_UNAVAILABLE} · Missing from this edition · {["premarket-trade","futures-trade"].filter(k=>!prices.some(r=>r.kind===k)).map(k=>k==="premarket-trade"?"premarket stock prices":"futures prices").join(" and ")}.</p>}</section>}
    {pastMarket&&<section className="space-y-3 rounded-xl border border-border bg-card p-5">
      <h2 className="text-2xl font-semibold">Last Verified Market Snapshot</h2>
      <p className="text-sm text-foreground/75">Historical observations, not current prices. Snapshot captured <time dateTime={pastMarket.capturedAt}>{observationDate(pastMarket.capturedAt)}</time>.</p>

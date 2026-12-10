@@ -57,6 +57,8 @@ export async function ingestMorningEdition(request: Request, deps: IngestDepende
   } catch {
     return reply({ error: "Invalid JSON" }, 400)
   }
+  // Optional provenance (retrievedAt, session, stale, hygiene, lateCaptureAt) stays on the
+  // payload. The research schema lists those fields; do not strip unknown keys here.
   const parsed = storedEditionSchema.safeParse(body)
   if (!parsed.success) return reply({ error: "Invalid edition schema" }, 422)
   const ed = parsed.data
