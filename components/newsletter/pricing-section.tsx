@@ -18,7 +18,7 @@ export function PricingSection() {
             One plan. The whole read.
           </h2>
           <p className="leading-relaxed text-muted-foreground text-pretty">
-            No tiers, no upsells. Try it for {NEWSLETTER.trialDays} days. If it doesn&apos;t earn a place in your
+            No tiers, no upsells. Try it for {`${NEWSLETTER.trialDays} days`}. If it doesn&apos;t earn a place in your
             morning, cancel before the trial ends and you won&apos;t be charged.
           </p>
         </div>

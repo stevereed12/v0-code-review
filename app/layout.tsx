@@ -26,7 +26,7 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.white80.io'),
-  title: 'White80 Pro — Daily Market Intelligence',
+  title: 'White 80 Pro — Daily Market Intelligence',
   description: 'Daily source-linked market research, qualitative bull and bear cases, and an interactive risk/reward scenario lab. One Pro membership.',
   generator: 'v0.app',
   icons: {

@@ -9,10 +9,10 @@ const QUESTIONS = [
     q: "How are they delivered?",
     a: "By email and in your member dashboard. No personal API keys are needed.",
   },
-  {q:"Are live prices and numeric rankings included?",a:"Not currently. Rocket Board offers qualitative issuer research and Asymmetry includes a hypothetical scenario lab. We do not publish unsupported live quotes or numerical scores."},
+  {q:"Are live prices and numeric rankings included?",a:"The Daily includes premarket pricing, with sources and timestamps. We don't provide live, streaming quotes, and Rocket Board and Asymmetry don't currently have numeric rankings or index scores. Rocket Board offers qualitative issuer research, and Asymmetry is a hypothetical scenario lab."},
   {
     q: "Can I cancel?",
-    a: `Yes, anytime. Cancel during the ${NEWSLETTER.trialDays}-day trial and you won't be charged. Cancel after and you keep access through the end of your billing period.`,
+    a: `Yes, anytime, from Manage account on white80.io. Cancel during the ${NEWSLETTER.trialDays}-day trial and you won't be charged. Cancel after and you keep access through the end of your billing period.`,
   },
   {
     q: "What happens after the free trial?",
