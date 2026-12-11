@@ -1,5 +1,7 @@
 import {DATA_UNAVAILABLE,emptySignalsNote,isDataUnavailable,isPricingUnavailable,marketSessionLabel,targetProviderLabel,type ResearchEdition,type TickerResearch} from "@/lib/research-edition"
+import {formatPercentMove,moveInkVar,readMove,verdictBorderVar,type MoveDirection} from "@/lib/move-readout"
 import Link from "next/link"
+import type {CSSProperties} from "react"
 import ScenarioCalculator from "@/components/asymmetry/scenario-calculator"
 type Mode="daily"|"rocket"|"asymmetry"
 type Brief=NonNullable<ResearchEdition["research"]["brief"]>
@@ -8,8 +10,10 @@ const fullDateTime=new Intl.DateTimeFormat("en-US",{
 })
 const observationDate=(asOf:string)=>asOf.includes("T")?fullDateTime.format(new Date(asOf)):asOf
 const usd=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",minimumFractionDigits:2,maximumFractionDigits:4})
-const percent=new Intl.NumberFormat("en-US",{signDisplay:"exceptZero",minimumFractionDigits:2,maximumFractionDigits:2})
 const multiples=new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:4})
+function futuresRowStyle(direction:MoveDirection):CSSProperties{
+  return {"--row-move":moveInkVar(direction)} as CSSProperties
+}
 const quoteKind={trade:"Premarket trade",observation:"Published premarket snapshot",report:"Published premarket report","last-verified":"Last verified, not current"} as const
 function hygieneNotes(hygiene:NonNullable<Brief["hygiene"]>|undefined):string[]{
   if(!hygiene)return []
@@ -37,14 +41,16 @@ function TickerFields({symbol,row}:{symbol:string;row?:TickerResearch}){
   const fields=[
     {label:"Share price",value:quote&&usd.format(quote.value),evidence:quote,note:quote&&[quoteKind[quote.kind],quote.session&&marketSessionLabel[quote.session]].filter(Boolean).join(" · ")},
     metrics[0],
-    {label:"Implied upside/downside",value:Number.isFinite(upside)?percent.format(upside)+"%":undefined,
+    {label:"Implied upside/downside",value:Number.isFinite(upside)?formatPercentMove(upside):undefined,
       note:Number.isFinite(upside)?"Consensus target versus displayed share price":undefined},
     ...metrics.slice(1),
   ]
-  return <dl aria-label={`${symbol} ticker research`} className="grid gap-3 rounded-lg border border-border p-3 text-sm sm:grid-cols-2">
-    {fields.map(({label,value,evidence,note})=><div key={label}>
+  return <dl aria-label={`${symbol} ticker research`} className="edition-quote-grid grid overflow-hidden rounded-lg border border-border text-sm sm:grid-cols-2">
+    {fields.map(({label,value,evidence,note})=>{
+      const move=label==="Implied upside/downside"?readMove(Number.isFinite(upside)?upside:null):null
+      return <div key={label} className="px-3 py-2">
       <dt className="text-xs text-foreground/70">{label}</dt>
-      <dd className="font-semibold">{value??DATA_UNAVAILABLE}</dd>
+      <dd className="font-semibold" style={move?{color:moveInkVar(move.direction)}:undefined}>{value??DATA_UNAVAILABLE}</dd>
       {isDataUnavailable(value)&&<dd className="text-xs font-semibold uppercase">data unavailable</dd>}
       {evidence&&"stale" in evidence&&evidence.stale&&<dd className="text-xs font-semibold uppercase">Stale</dd>}
       {note&&<dd className="text-xs text-foreground/70">{note}</dd>}
@@ -53,7 +59,7 @@ function TickerFields({symbol,row}:{symbol:string;row?:TickerResearch}){
         {" · "}<time dateTime={evidence.asOf}>{observationDate(evidence.asOf)}</time>
         {evidence.session&&<> · {marketSessionLabel[evidence.session]}</>}
       </dd>}
-    </div>)}
+    </div>})}
   </dl>
 }
 
@@ -74,12 +80,17 @@ export function ResearchView({edition,mode}:{edition:ResearchEdition|null;mode:M
  const tapeVal=(r:NonNullable<typeof tape>[number])=>(r.approximate?"About ":"")+(r.unit==="usd"?"$":"")+
    new Intl.NumberFormat("en-US",{maximumFractionDigits:4,signDisplay:r.unit==="pct-move"?"exceptZero":"auto"}).format(r.value)+
    (r.unit.startsWith("pct-")?"%":r.unit==="points"?" pts":"")
- const priceRows=(rows:NonNullable<Brief["pricing"]>,historical=false)=><dl className="divide-y rounded-xl border p-4">{rows.map(r=><div key={r.kind+"/"+r.symbol} className="flex items-start justify-between gap-4 py-2">
-   <dt>{r.label}<br/><span className="text-xs">{historical?<time dateTime={r.asOf}>{observationDate(r.asOf)}</time>:priceTime(r.asOf)}{r.session&&<> · {marketSessionLabel[r.session]}</>} · <a className="underline" href={r.sourceUrl}>{r.source}</a>{r.lateCaptureAt&&<> · Late capture <time dateTime={r.lateCaptureAt}>{observationDate(r.lateCaptureAt)}</time></>}{typeof r.hygiene==="string"&&isDataUnavailable(r.hygiene)&&<> · {DATA_UNAVAILABLE}</>}</span></dt>
-   <dd className="whitespace-nowrap font-semibold">{priceVal(r)}{r.stale&&<span className="ml-2 inline-block rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">Stale</span>}{r.reference&&<><br/><span className="text-xs font-normal">{percent.format((r.value/r.reference.value-1)*100)}% vs {r.reference.kind==="prior-close"?"prior close":"prior settlement"}{historical&&<> (<time dateTime={r.reference.date}>{r.reference.date}</time>)</>}</span></>}</dd>
- </div>)}</dl>
+ const priceRows=(rows:NonNullable<Brief["pricing"]>,historical=false)=><div className="overflow-hidden rounded-xl border border-border"><table className="edition-pricing w-full border-collapse text-sm"><caption className="sr-only">Quote and pricing observations</caption><thead><tr className="text-left text-xs text-foreground/70"><th scope="col" className="px-3 py-2 font-medium">Instrument</th><th scope="col" className="px-3 py-2 font-medium">Price</th><th scope="col" className="px-3 py-2 font-medium">% change</th></tr></thead><tbody>{rows.map(r=>{
+   const change=r.reference?(r.value/r.reference.value-1)*100:null
+   const move=readMove(change)
+   const futures=r.kind==="futures-trade"
+   return <tr key={r.kind+"/"+r.symbol} data-futures={futures?"true":undefined} style={futures?futuresRowStyle(move.direction):undefined}>
+     <td className="px-3 py-2 align-top">{r.label}<br/><span className="text-xs text-foreground/70">{historical?<time dateTime={r.asOf}>{observationDate(r.asOf)}</time>:priceTime(r.asOf)}{r.session&&<> · {marketSessionLabel[r.session]}</>} · <a className="underline" href={r.sourceUrl}>{r.source}</a>{r.lateCaptureAt&&<> · Late capture <time dateTime={r.lateCaptureAt}>{observationDate(r.lateCaptureAt)}</time></>}{typeof r.hygiene==="string"&&isDataUnavailable(r.hygiene)&&<> · {DATA_UNAVAILABLE}</>}</span></td>
+     <td className="whitespace-nowrap px-3 py-2 align-top font-semibold">{priceVal(r)}{r.stale&&<span className="ml-2 inline-block rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">Stale</span>}</td>
+     <td className="px-3 py-2 align-top" style={{color:moveInkVar(move.direction)}}><span className="whitespace-nowrap font-semibold">{formatPercentMove(change)}</span>{r.reference&&<span className="mt-1 block text-xs font-normal">vs {r.reference.kind==="prior-close"?"prior close":"prior settlement"}{historical&&<> (<time dateTime={r.reference.date}>{r.reference.date}</time>)</>}</span>}</td>
+   </tr>})}</tbody></table></div>
  const reportedRows=(rows:NonNullable<Brief["reportedTape"]>,historical=false)=><ul className="divide-y rounded-xl border p-4">{rows.map(r=><li key={r.symbol+"/"+r.unit} className="py-2">
-   <strong>{r.label} · {tapeVal(r)}</strong><div className="flex flex-wrap gap-3 text-xs">{r.evidence.map(e=><a key={e.url} href={e.url} target="_blank" rel="noopener noreferrer" className="underline">{e.publisher} · {e.timeKind==="observation"?"as of":"reported"} {historical?<time dateTime={e.reportedAt}>{observationDate(e.reportedAt)}</time>:priceTime(e.reportedAt)}</a>)}</div>
+   <strong>{r.label} · {r.unit==="pct-move"?<span style={{color:moveInkVar(readMove(r.value).direction)}}>{r.approximate?"About ":""}{formatPercentMove(r.value)}</span>:tapeVal(r)}</strong><div className="flex flex-wrap gap-3 text-xs">{r.evidence.map(e=><a key={e.url} href={e.url} target="_blank" rel="noopener noreferrer" className="underline">{e.publisher} · {e.timeKind==="observation"?"as of":"reported"} {historical?<time dateTime={e.reportedAt}>{observationDate(e.reportedAt)}</time>:priceTime(e.reportedAt)}</a>)}</div>
  </li>)}</ul>
  return <main className="mx-auto max-w-5xl space-y-6 px-4 py-10 sm:px-8">
  <header className="border-b border-border pb-5"><p className="font-mono text-xs text-primary">WHITE80 PRO / PUBLIC-SOURCE RESEARCH</p><h1 className="mt-3 text-4xl font-semibold sm:text-6xl">{mode==="daily"?"The Daily":mode==="rocket"?"Rocket Board":"Asymmetry Index"}</h1><p className="mt-2 text-sm text-foreground/70">{date?"Saved edition · "+date+" · Research captured "+captured:"No public-source edition available."}</p></header>
@@ -94,7 +105,7 @@ export function ResearchView({edition,mode}:{edition:ResearchEdition|null;mode:M
  {mode==="daily"&&brief&&<>
    {stories("Executive Brief",[brief.executive])}
    {data.limitations.filter(isPricingUnavailable).map(s=><p key={s} className="rounded-lg border border-border bg-card px-4 py-3 text-sm font-semibold">{s}</p>)}
-   {prices&&<section className="space-y-3"><h2 className="text-2xl font-semibold">Market Pricing</h2>{brief.lateCaptureAt&&<p className="text-sm font-semibold">Late capture <time dateTime={brief.lateCaptureAt}>{observationDate(brief.lateCaptureAt)}</time></p>}{hygieneNotes(brief.hygiene).map(note=><p key={note} className="text-sm font-semibold">{isDataUnavailable(note)?DATA_UNAVAILABLE:note}</p>)}{brief.hygiene&&typeof brief.hygiene==="object"&&!Array.isArray(brief.hygiene)&&brief.hygiene.stale&&<p className="text-sm font-semibold uppercase">Stale</p>}{prices.length?priceRows(prices):<p className="font-semibold">{DATA_UNAVAILABLE}. No verified pricing observations were available.</p>}{(!prices.some(r=>r.kind==="premarket-trade")||!prices.some(r=>r.kind==="futures-trade"))&&<p className="text-sm font-semibold">{DATA_UNAVAILABLE} · Missing from this edition · {["premarket-trade","futures-trade"].filter(k=>!prices.some(r=>r.kind===k)).map(k=>k==="premarket-trade"?"premarket stock prices":"futures prices").join(" and ")}.</p>}</section>}
+   {prices&&<section id="edition-pricing" className="space-y-3"><h2 className="text-2xl font-semibold">Market Pricing</h2>{brief.lateCaptureAt&&<p className="text-sm font-semibold">Late capture <time dateTime={brief.lateCaptureAt}>{observationDate(brief.lateCaptureAt)}</time></p>}{hygieneNotes(brief.hygiene).map(note=><p key={note} className="text-sm font-semibold">{isDataUnavailable(note)?DATA_UNAVAILABLE:note}</p>)}{brief.hygiene&&typeof brief.hygiene==="object"&&!Array.isArray(brief.hygiene)&&brief.hygiene.stale&&<p className="text-sm font-semibold uppercase">Stale</p>}{prices.length?priceRows(prices):<p className="font-semibold">{DATA_UNAVAILABLE}. No verified pricing observations were available.</p>}{(!prices.some(r=>r.kind==="premarket-trade")||!prices.some(r=>r.kind==="futures-trade"))&&<p className="text-sm font-semibold">{DATA_UNAVAILABLE} · Missing from this edition · {["premarket-trade","futures-trade"].filter(k=>!prices.some(r=>r.kind===k)).map(k=>k==="premarket-trade"?"premarket stock prices":"futures prices").join(" and ")}.</p>}</section>}
    {pastMarket&&<section className="space-y-3 rounded-xl border border-border bg-card p-5">
      <h2 className="text-2xl font-semibold">Last Verified Market Snapshot</h2>
      <p className="text-sm text-foreground/75">Historical observations, not current prices. Snapshot captured <time dateTime={pastMarket.capturedAt}>{observationDate(pastMarket.capturedAt)}</time>.</p>
@@ -105,7 +116,7 @@ export function ResearchView({edition,mode}:{edition:ResearchEdition|null;mode:M
    {stories(flagship?"Macro Pulse":"Market Intelligence",brief.market)}
    {flagship&&<>{stories("Top Catalysts",flagship.catalysts)}{stories("Sector Rotation",flagship.rotation)}</>}
  </>}
- {mode==="daily"&&flagship&&<section><h2 className="text-2xl font-semibold">Verdict</h2><p className="mt-2 font-semibold text-primary">{flagship.verdict.stance}</p><p className="mt-2">{flagship.verdict.call.summary}</p><p className="mt-2"><strong>What flips the call</strong> {flagship.verdict.flip}</p>{sources(flagship.verdict.call.sources)}</section>}
+ {mode==="daily"&&flagship&&<section id="edition-verdict" className="border-l-4 pl-4" style={{borderLeftColor:verdictBorderVar(flagship.verdict.stance)}}><h2 className="text-2xl font-semibold">Verdict</h2><p className="mt-2 font-semibold">{flagship.verdict.stance}</p><p className="mt-2">{flagship.verdict.call.summary}</p><p className="mt-2"><strong>What flips the call</strong> {flagship.verdict.flip}</p>{sources(flagship.verdict.call.sources)}</section>}
  {mode==="daily"&&data&&data.cards.length>0&&<h2 className="text-2xl font-semibold">{flagship?"White80 Top Plays · Rocket Watchlist":"Rocket Watchlist"}</h2>}
  {data?.cards.map(c=><article key={c.ticker} className="rounded-xl border border-border bg-card p-5 space-y-3"><h2 className="font-mono text-2xl">{c.ticker}</h2>{tickerFields(c.ticker)}<p>{c.why}</p><div className="grid gap-3 sm:grid-cols-2"><p><strong>Bull case:</strong> {c.bullCase}</p><p><strong>Bear case:</strong> {c.bearCase}</p></div><p><strong>Invalidation:</strong> {c.invalidation}</p>{sources(c.sources)}</article>)}
  {mode==="daily"&&flagship&&<><section className="space-y-2"><h2 className="text-2xl font-semibold">Vibe Check</h2><h3 className="font-semibold">{flagship.vibe.headline.title}</h3><p>{flagship.vibe.headline.summary}</p><p><strong>Contrarian read</strong> {flagship.vibe.contrarian}</p>{sources(flagship.vibe.headline.sources)}</section><section className="space-y-3"><h2 className="text-2xl font-semibold">Watchlist Signals</h2>{flagship.signals.length?flagship.signals.map(s=><article key={s.ticker} className="rounded-xl border border-border bg-card p-5 space-y-2"><h3 className="font-mono text-xl">{s.ticker}</h3>{tickerFields(s.ticker)}<p><strong>Setup</strong> {s.setup}</p><p><strong>Trigger</strong> {s.trigger}</p><p><strong>Risk</strong> {s.risk}</p>{sources(s.sources)}</article>):<p>{emptySignalsNote(data?.limitations??[])}</p>}</section></>}

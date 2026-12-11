@@ -44,6 +44,13 @@
   --sidebar-ring: #c8ff00;
   --positive: #c8ff00;
   --negative: #f87171;
+  /* Move ink for the dark dashboard. Light equivalents live on .landing. */
+  --move-up: #4ade80;
+  --move-down: #f87171;
+  --move-flat: #9ca3af;
+  --verdict-mixed: #f59e0b;
+  --move-zebra: rgb(244 240 230 / 0.05);
+  --move-row-tint: 10%;
 }
 
 /* Bright theme scoped to the public newsletter landing page.
@@ -71,6 +78,12 @@
   --radius: 0.75rem;
   --positive: #2f7a1f;
   --negative: #b42318;
+  --move-up: #15803d;
+  --move-down: #b91c1c;
+  --move-flat: #4b5563;
+  --verdict-mixed: #b45309;
+  --move-zebra: rgb(20 22 26 / 0.04);
+  --move-row-tint: 4%;
 }
 
 .dark {
@@ -173,6 +186,29 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* Quote and pricing tables on the morning edition. */
+.edition-pricing tbody tr:nth-child(even) {
+  background: var(--move-zebra);
+}
+.edition-pricing tbody tr[data-futures="true"] {
+  background: color-mix(in srgb, var(--row-move) var(--move-row-tint), transparent);
+}
+.edition-pricing tbody tr[data-futures="true"] > :first-child {
+  box-shadow: inset 4px 0 0 var(--row-move);
+}
+.edition-quote-grid > :nth-child(even) {
+  background: var(--move-zebra);
+}
+@media (min-width: 640px) {
+  .edition-quote-grid > :nth-child(even) {
+    background: transparent;
+  }
+  .edition-quote-grid > :nth-child(4n + 3),
+  .edition-quote-grid > :nth-child(4n + 4) {
+    background: var(--move-zebra);
   }
 }
 
