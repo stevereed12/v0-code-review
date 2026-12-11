@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import {test} from "node:test"
-import {storedEditionSchema,researchEditionSchema,fullResearchEditionSchema,isDataUnavailable,isPricingUnavailable,targetProviderLabel} from "../lib/research-edition"
+import {storedEditionSchema,researchEditionSchema,fullResearchEditionSchema,isDataUnavailable,isPricingUnavailable,targetProviderLabel,emptySignalsNote,marketSessionLabel} from "../lib/research-edition"
 const source={url:"https://www.sec.gov/Archives/edgar/data/1/test.htm",title:"Issuer filing",source:"SEC EDGAR"}
 const sample={schemaVersion:1,editionId:"white80-2026-11-27",sessionDate:"2026-11-27",capturedAt:"2026-11-27T13:00:00.000Z",research:{mode:"public-source",stories:[],cards:[{ticker:"TEST",why:"Filing published",bullCase:"Demand could rise",bearCase:"Demand may fade",invalidation:"Weak guidance",sources:[source]}],filings:[{...source,ticker:"TEST",date:"2026-11-26",form:"8-K"}],limitations:["No live quotes"]}}
 test("public-source edition contains no fabricated quote fields",()=>{assert.equal(storedEditionSchema.safeParse(sample).success,true);assert.equal(researchEditionSchema.safeParse({...sample,research:{...sample.research,cards:[{...sample.research.cards[0],why:"Trades at $99"}]}}).success,false);assert.equal(researchEditionSchema.safeParse({...sample,research:{...sample.research,filings:[]}}).success,false)})
@@ -49,7 +49,16 @@ test("flagship gate enforces editorial coverage and depth without breaking older
  const flagship={catalysts:rows("Catalyst",3),rotation:rows("Sector",3),verdict:{stance:"Mixed",call:focus("The call"),flip:words("The falsifier")},vibe:{headline:focus("Vibe"),contrarian:words("Contrarian read")},signals:[signal("TEST"),signal("ALT")]}
  const ed={...full,research:{...full.research,filings:[...full.research.filings,alt],cards:[trade("TEST",source),trade("ALT",alt)],stories:rows("AI",2),brief:{...full.research.brief,market:rows("Market",3),outlook:rows("Outlook",2),secAnalysis:[],flagship}}}
  assert.equal(researchEditionSchema.safeParse(ed).success,true)
- assert.equal(researchEditionSchema.safeParse({...ed,research:{...ed.research,brief:{...ed.research.brief,flagship:{...flagship,signals:[flagship.signals[0]]}}}}).success,false)
+ const one={...ed,research:{...ed.research,brief:{...ed.research.brief,flagship:{...flagship,signals:[flagship.signals[0]]}}}}
+ const note="No additional signals today. Publish gates removed the watchlist signals."
+ const none={...ed,research:{...ed.research,limitations:[...ed.research.limitations,note],brief:{...ed.research.brief,flagship:{...flagship,signals:[]}}}}
+ const issues=(body:unknown)=>{const parsed=researchEditionSchema.safeParse(body);return parsed.success?"":parsed.error.issues.map(issue=>issue.path.join(".")+" "+issue.message).join("; ")}
+ assert.equal(researchEditionSchema.safeParse(one).success,true,issues(one))
+ assert.equal(researchEditionSchema.safeParse(none).success,true,issues(none))
+ assert.equal(researchEditionSchema.safeParse({...ed,research:{...ed.research,brief:{...ed.research.brief,flagship:{...flagship,signals:[]}}}}).success,true)
+ assert.equal(emptySignalsNote(none.research.limitations),note)
+ assert.equal(emptySignalsNote(["No live quotes"]),"No additional signals today.")
+ assert.equal(researchEditionSchema.safeParse({...ed,research:{...ed.research,brief:{...ed.research.brief,flagship:{...flagship,signals:Array.from({length:7},(_,i)=>signal("S"+i))}}}}).success,false)
  assert.equal(researchEditionSchema.safeParse(full).success,true)
 })
 
@@ -145,4 +154,22 @@ test("old editions still validate and new provenance fields stay optional",async
   const req=(body:unknown)=>new Request("https://www.white80.io/api/internal/morning-edition",{method:"PUT",headers:{authorization:"Bearer "+secret,"content-type":"application/json"},body:JSON.stringify(body)})
   assert.equal((await ingestMorningEdition(req(noMaterial),dep,{validateOnly:true})).status,200)
   assert.equal((await ingestMorningEdition(req(degraded),dep,{validateOnly:true})).status,200)
+})
+
+test("an overnight futures print and quote session are accepted and labeled",()=>{
+  assert.equal(marketSessionLabel.overnight,"Overnight")
+  const overnight=structuredClone(degraded) as unknown as {research:{brief:{pricing:Array<Record<string,unknown>>;quant:Array<{quote:Record<string,unknown>}>}}}
+  overnight.research.brief.pricing.push({
+    symbol:"ES",label:"S&P 500 futures",value:6600,unit:"points",kind:"futures-trade",asOf:"2026-11-27T12:50:00.000Z",
+    reference:{value:6580,date:"2026-11-26",kind:"prior-settlement"},source:"Yahoo Finance",
+    sourceUrl:"https://query1.finance.yahoo.com/v8/finance/chart/ES=F?interval=1m&range=5d",session:"overnight",
+  })
+  overnight.research.brief.quant[0].quote.session="overnight"
+  for(const schema of [researchEditionSchema,fullResearchEditionSchema,storedEditionSchema]){
+    const parsed=schema.safeParse(overnight)
+    assert.equal(parsed.success,true,parsed.success?"":parsed.error.issues.map(issue=>issue.path.join(".")+" "+issue.message).join("; "))
+  }
+  const rejected=structuredClone(overnight)
+  rejected.research.brief.pricing.at(-1)!.session="globex"
+  assert.equal(researchEditionSchema.safeParse(rejected).success,false)
 })
