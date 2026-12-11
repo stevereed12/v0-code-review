@@ -1,7 +1,7 @@
 import {z} from "zod"
 import {morningEditionSchema} from "./morning-edition"
 const date=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s=>{const d=new Date(s+"T12:00:00Z");return Number.isFinite(+d)&&d.toISOString().slice(0,10)===s})
-const marketSession=z.enum(["premarket","regular","after-hours","prior-close","close"])
+const marketSession=z.enum(["premarket","regular","after-hours","prior-close","close","overnight"])
 const hygiene=z.union([
   z.string().min(1).max(240),
   z.array(z.string().min(1).max(240)).max(8),
@@ -29,7 +29,7 @@ const flagship=z.object({
   rotation:z.array(fullStory).min(3).max(6),
   verdict:z.object({stance:z.enum(["Risk-on","Risk-off","Mixed"]),call:fullStory,flip:prose(850).refine(s=>s.trim().length>=70)}).strict(),
   vibe:z.object({headline:fullStory,contrarian:prose(950).refine(s=>s.trim().length>=85)}).strict(),
-  signals:z.array(z.object({ticker,setup:prose(650).refine(s=>s.trim().length>=70),trigger:prose(440).refine(s=>s.trim().length>=45),risk:prose(440).refine(s=>s.trim().length>=45),sources:z.array(source).min(1).max(5)}).strict()).min(2).max(6),
+  signals:z.array(z.object({ticker,setup:prose(650).refine(s=>s.trim().length>=70),trigger:prose(440).refine(s=>s.trim().length>=45),risk:prose(440).refine(s=>s.trim().length>=45),sources:z.array(source).min(1).max(5)}).strict()).min(0).max(6),
 }).strict()
 const pricingRow=z.object({
   symbol:z.string().regex(/^[A-Z0-9][A-Z0-9.:-]{0,15}$/),label:z.string().min(1).max(80).regex(/^[^<>\r\n]+$/),
@@ -180,6 +180,12 @@ export function isPricingUnavailable(note:string):boolean{
 }
 export function targetProviderLabel(source:string|undefined,fallback:string):string{
   return source==="Yahoo Finance consensus"?source:fallback
+}
+export const marketSessionLabel={
+  premarket:"Premarket",regular:"Regular session","after-hours":"After hours","prior-close":"Prior close",close:"Close",overnight:"Overnight",
+} as const satisfies Record<z.infer<typeof marketSession>,string>
+export function emptySignalsNote(limitations:readonly string[]):string{
+  return limitations.find(note=>note.includes("No additional signals today"))??"No additional signals today."
 }
 export type ResearchEdition=z.infer<typeof researchEditionSchema>
 export type TickerResearch=z.infer<typeof tickerResearch>

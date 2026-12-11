@@ -1,4 +1,4 @@
-import {DATA_UNAVAILABLE,isDataUnavailable,isPricingUnavailable,targetProviderLabel,type ResearchEdition,type TickerResearch} from "@/lib/research-edition"
+import {DATA_UNAVAILABLE,emptySignalsNote,isDataUnavailable,isPricingUnavailable,marketSessionLabel,targetProviderLabel,type ResearchEdition,type TickerResearch} from "@/lib/research-edition"
 import Link from "next/link"
 import ScenarioCalculator from "@/components/asymmetry/scenario-calculator"
 type Mode="daily"|"rocket"|"asymmetry"
@@ -35,7 +35,7 @@ function TickerFields({symbol,row}:{symbol:string;row?:TickerResearch}){
     }
   })
   const fields=[
-    {label:"Share price",value:quote&&usd.format(quote.value),evidence:quote,note:quote&&quoteKind[quote.kind]},
+    {label:"Share price",value:quote&&usd.format(quote.value),evidence:quote,note:quote&&[quoteKind[quote.kind],quote.session&&marketSessionLabel[quote.session]].filter(Boolean).join(" · ")},
     metrics[0],
     {label:"Implied upside/downside",value:Number.isFinite(upside)?percent.format(upside)+"%":undefined,
       note:Number.isFinite(upside)?"Consensus target versus displayed share price":undefined},
@@ -51,6 +51,7 @@ function TickerFields({symbol,row}:{symbol:string;row?:TickerResearch}){
       {evidence&&<dd className="text-xs text-foreground/70">
         <a className="underline" href={evidence.sourceUrl} target="_blank" rel="noopener noreferrer">{evidence.source}</a>
         {" · "}<time dateTime={evidence.asOf}>{observationDate(evidence.asOf)}</time>
+        {evidence.session&&<> · {marketSessionLabel[evidence.session]}</>}
       </dd>}
     </div>)}
   </dl>
@@ -74,7 +75,7 @@ export function ResearchView({edition,mode}:{edition:ResearchEdition|null;mode:M
    new Intl.NumberFormat("en-US",{maximumFractionDigits:4,signDisplay:r.unit==="pct-move"?"exceptZero":"auto"}).format(r.value)+
    (r.unit.startsWith("pct-")?"%":r.unit==="points"?" pts":"")
  const priceRows=(rows:NonNullable<Brief["pricing"]>,historical=false)=><dl className="divide-y rounded-xl border p-4">{rows.map(r=><div key={r.kind+"/"+r.symbol} className="flex items-start justify-between gap-4 py-2">
-   <dt>{r.label}<br/><span className="text-xs">{historical?<time dateTime={r.asOf}>{observationDate(r.asOf)}</time>:priceTime(r.asOf)} · <a className="underline" href={r.sourceUrl}>{r.source}</a>{r.lateCaptureAt&&<> · Late capture <time dateTime={r.lateCaptureAt}>{observationDate(r.lateCaptureAt)}</time></>}{typeof r.hygiene==="string"&&isDataUnavailable(r.hygiene)&&<> · {DATA_UNAVAILABLE}</>}</span></dt>
+   <dt>{r.label}<br/><span className="text-xs">{historical?<time dateTime={r.asOf}>{observationDate(r.asOf)}</time>:priceTime(r.asOf)}{r.session&&<> · {marketSessionLabel[r.session]}</>} · <a className="underline" href={r.sourceUrl}>{r.source}</a>{r.lateCaptureAt&&<> · Late capture <time dateTime={r.lateCaptureAt}>{observationDate(r.lateCaptureAt)}</time></>}{typeof r.hygiene==="string"&&isDataUnavailable(r.hygiene)&&<> · {DATA_UNAVAILABLE}</>}</span></dt>
    <dd className="whitespace-nowrap font-semibold">{priceVal(r)}{r.stale&&<span className="ml-2 inline-block rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">Stale</span>}{r.reference&&<><br/><span className="text-xs font-normal">{percent.format((r.value/r.reference.value-1)*100)}% vs {r.reference.kind==="prior-close"?"prior close":"prior settlement"}{historical&&<> (<time dateTime={r.reference.date}>{r.reference.date}</time>)</>}</span></>}</dd>
  </div>)}</dl>
  const reportedRows=(rows:NonNullable<Brief["reportedTape"]>,historical=false)=><ul className="divide-y rounded-xl border p-4">{rows.map(r=><li key={r.symbol+"/"+r.unit} className="py-2">
@@ -107,7 +108,7 @@ export function ResearchView({edition,mode}:{edition:ResearchEdition|null;mode:M
  {mode==="daily"&&flagship&&<section><h2 className="text-2xl font-semibold">Verdict</h2><p className="mt-2 font-semibold text-primary">{flagship.verdict.stance}</p><p className="mt-2">{flagship.verdict.call.summary}</p><p className="mt-2"><strong>What flips the call</strong> {flagship.verdict.flip}</p>{sources(flagship.verdict.call.sources)}</section>}
  {mode==="daily"&&data&&data.cards.length>0&&<h2 className="text-2xl font-semibold">{flagship?"White80 Top Plays · Rocket Watchlist":"Rocket Watchlist"}</h2>}
  {data?.cards.map(c=><article key={c.ticker} className="rounded-xl border border-border bg-card p-5 space-y-3"><h2 className="font-mono text-2xl">{c.ticker}</h2>{tickerFields(c.ticker)}<p>{c.why}</p><div className="grid gap-3 sm:grid-cols-2"><p><strong>Bull case:</strong> {c.bullCase}</p><p><strong>Bear case:</strong> {c.bearCase}</p></div><p><strong>Invalidation:</strong> {c.invalidation}</p>{sources(c.sources)}</article>)}
- {mode==="daily"&&flagship&&<><section className="space-y-2"><h2 className="text-2xl font-semibold">Vibe Check</h2><h3 className="font-semibold">{flagship.vibe.headline.title}</h3><p>{flagship.vibe.headline.summary}</p><p><strong>Contrarian read</strong> {flagship.vibe.contrarian}</p>{sources(flagship.vibe.headline.sources)}</section><section className="space-y-3"><h2 className="text-2xl font-semibold">Watchlist Signals</h2>{flagship.signals.map(s=><article key={s.ticker} className="rounded-xl border border-border bg-card p-5 space-y-2"><h3 className="font-mono text-xl">{s.ticker}</h3>{tickerFields(s.ticker)}<p><strong>Setup</strong> {s.setup}</p><p><strong>Trigger</strong> {s.trigger}</p><p><strong>Risk</strong> {s.risk}</p>{sources(s.sources)}</article>)}</section></>}
+ {mode==="daily"&&flagship&&<><section className="space-y-2"><h2 className="text-2xl font-semibold">Vibe Check</h2><h3 className="font-semibold">{flagship.vibe.headline.title}</h3><p>{flagship.vibe.headline.summary}</p><p><strong>Contrarian read</strong> {flagship.vibe.contrarian}</p>{sources(flagship.vibe.headline.sources)}</section><section className="space-y-3"><h2 className="text-2xl font-semibold">Watchlist Signals</h2>{flagship.signals.length?flagship.signals.map(s=><article key={s.ticker} className="rounded-xl border border-border bg-card p-5 space-y-2"><h3 className="font-mono text-xl">{s.ticker}</h3>{tickerFields(s.ticker)}<p><strong>Setup</strong> {s.setup}</p><p><strong>Trigger</strong> {s.trigger}</p><p><strong>Risk</strong> {s.risk}</p>{sources(s.sources)}</article>):<p>{emptySignalsNote(data?.limitations??[])}</p>}</section></>}
  {mode==="daily"&&data&&data.stories.length>0&&stories("AI & Technology Research",data.stories)}
  {mode==="daily"&&data&&(brief?(brief.secAnalysis.length>0&&<section className="space-y-3"><h2 className="text-2xl font-semibold">SEC Analysis</h2>{brief.secAnalysis.map(a=>{const filing=data.filings.find(f=>f.url===a.url)!;return <article key={a.url} className="rounded-xl border border-border bg-card p-5"><h3 className="font-semibold">{filing.ticker} · filed {filing.date}</h3><p className="mt-2"><strong>What changed</strong> {a.whatChanged}</p><p className="mt-2"><strong>Why it matters</strong> {a.whyItMatters}</p>{a.whatToWatch&&<p className="mt-2"><strong>What to watch next</strong> {a.whatToWatch}</p>}{sources([filing])}</article>})}</section>):<section><h2 className="text-xl font-semibold">Recent SEC filings</h2>{sources(data.filings)}</section>)}
  {mode==="daily"&&brief&&<>{stories("Forward Outlook",brief.outlook)}<section><h2 className="text-2xl font-semibold">The Tape &amp; The Thesis</h2><a href={brief.podcast.url} className="text-primary underline" rel="noopener noreferrer" target="_blank">{brief.podcast.kind==="episode"?"Listen to today’s episode":brief.podcast.kind==="show"?"Listen on Spotify":"Find the show on Spotify"}</a></section></>}
