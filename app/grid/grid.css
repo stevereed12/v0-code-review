@@ -1,0 +1,220 @@
+.grid-root {
+  min-height: 100vh;
+  background: #f4f0e6;
+  color: #262620;
+  color-scheme: light;
+  font: 16px/1.55 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+.grid-page {
+  background: #f4f0e6;
+  color: #262620;
+  font: 16px/1.55 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+.grid-page a {
+  color: #0a0a0a;
+  text-decoration-color: #c8ff00;
+  text-decoration-thickness: 2px;
+}
+
+.grid-page .wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.grid-page header {
+  background: #0a0a0a;
+  color: #f4f0e6;
+  padding: 18px 0;
+}
+
+.grid-page .mark {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-size: 20px;
+}
+
+.grid-page .mark span {
+  color: #c8ff00;
+}
+
+.grid-page .draft {
+  background: #c8ff00;
+  color: #0a0a0a;
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 8px 20px;
+  text-align: center;
+}
+
+.grid-page h1 {
+  font-size: clamp(30px, 6vw, 44px);
+  line-height: 1.1;
+  margin: 36px 0 12px;
+  color: #0a0a0a;
+  letter-spacing: -0.01em;
+  font-weight: 800;
+}
+
+.grid-page .lead {
+  font-size: 18px;
+  color: #262620;
+}
+
+.grid-page h2 {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6e6a5e;
+  border-top: 2px solid #0a0a0a;
+  padding-top: 10px;
+  margin: 40px 0 12px;
+  font-weight: 700;
+}
+
+.grid-page ul.v {
+  padding-left: 20px;
+  margin: 0;
+}
+
+.grid-page ul.v li {
+  margin: 0 0 10px;
+}
+
+.grid-page .card {
+  background: #fff;
+  border: 1px solid #d9d4c4;
+  padding: 18px;
+  margin: 12px 0;
+  overflow-x: auto;
+}
+
+.grid-page table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+  min-width: 280px;
+}
+
+.grid-page th,
+.grid-page td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #d9d4c4;
+  text-align: right;
+}
+
+.grid-page th:first-child,
+.grid-page td:first-child {
+  text-align: left;
+}
+
+.grid-page th {
+  font-size: 11px;
+}
+
+.grid-page .small {
+  font-size: 13px;
+  color: #6e6a5e;
+}
+
+.grid-page .form label {
+  display: block;
+  font-weight: 600;
+  margin: 12px 0 4px;
+}
+
+.grid-page .form input[type="email"],
+.grid-page .form input[type="text"],
+.grid-page .form select {
+  width: 100%;
+  max-width: 100%;
+  padding: 12px;
+  border: 2px solid #0a0a0a;
+  background: #fff;
+  color: #262620;
+  font: inherit;
+}
+
+.grid-page .form .chk {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: 400;
+  margin: 12px 0;
+}
+
+.grid-page .form .chk input {
+  margin-top: 4px;
+}
+
+.grid-page button {
+  background: #0a0a0a;
+  color: #c8ff00;
+  border: 0;
+  padding: 14px 22px;
+  font: 700 16px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  cursor: pointer;
+  margin-top: 14px;
+  width: 100%;
+}
+
+.grid-page button:hover {
+  background: #262620;
+}
+
+.grid-page button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.grid-page .confirm {
+  background: #fff7b0;
+  padding: 0 3px;
+}
+
+.grid-page .hp {
+  position: absolute;
+  left: -9999px;
+  height: 0;
+  overflow: hidden;
+}
+
+.grid-page [hidden] {
+  display: none !important;
+}
+
+.grid-page footer {
+  background: #0a0a0a;
+  color: #cfcab9;
+  margin-top: 48px;
+  padding: 24px 0 32px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.grid-sample {
+  background: #f4f0e6;
+  overflow-x: auto;
+}
+
+.grid-sample-back {
+  text-align: center;
+  padding: 8px 16px 32px;
+  font: 16px/1.5 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+.grid-sample-back a {
+  color: #0a0a0a;
+  text-decoration: underline;
+  text-decoration-color: #c8ff00;
+  text-decoration-thickness: 2px;
+}
+
+@media (max-width: 360px) {
+  .grid-page .wrap {
+    padding: 0 16px;
+  }
+}

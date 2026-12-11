@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "commonjs",
+    "lib": ["ES2022", "DOM"],
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "rootDir": ".."
+  },
+  "include": [
+    "./grid-waitlist.test.ts",
+    "../lib/grid-shared.ts",
+    "../lib/grid-flag.ts",
+    "../lib/grid-report.ts",
+    "../lib/grid-waitlist.ts"
+  ]
+}
