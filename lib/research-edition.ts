@@ -1,6 +1,20 @@
 import {z} from "zod"
 import {morningEditionSchema} from "./morning-edition"
 const date=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s=>{const d=new Date(s+"T12:00:00Z");return Number.isFinite(+d)&&d.toISOString().slice(0,10)===s})
+const marketSession=z.enum(["premarket","regular","after-hours","prior-close","close"])
+const hygiene=z.union([
+  z.string().min(1).max(240),
+  z.array(z.string().min(1).max(240)).max(8),
+  z.object({stale:z.boolean().optional(),notes:z.array(z.string().min(1).max(240)).max(8).optional()}).strict(),
+])
+const freeDataHost=(host:string)=>["query1.finance.yahoo.com","query2.finance.yahoo.com","finance.yahoo.com","api.nasdaq.com","www.nasdaq.com"].includes(host)
+const provenance={
+  retrievedAt:z.string().datetime().optional(),
+  session:marketSession.optional(),
+  stale:z.boolean().optional(),
+  hygiene:hygiene.optional(),
+  lateCaptureAt:z.string().datetime().optional(),
+}
 const ticker=z.string().regex(/^[A-Z][A-Z0-9.-]{0,9}$/)
 const url=z.string().url().max(2048).refine(s=>{try{const u=new URL(s);return u.protocol==="https:"&&!u.username&&!u.password&&["sec.gov","bls.gov","bea.gov","federalreserve.gov","treasury.gov","census.gov","eia.gov","ismworld.org","cmegroup.com","cboe.com","nyse.com","nist.gov","energy.gov","nvidia.com","amd.com","intel.com","tsmc.com","asml.com","microsoft.com","blog.google","deepmind.google","openai.com","anthropic.com","arxiv.org","nasdaq.com","bis.gov","commerce.gov","fda.gov","investors.micron.com","investor.marvell.com","investors.broadcom.com","investor.seagate.com","investor.lumentum.com","investor.fb.com","abc.xyz","reuters.com","finance.yahoo.com","cnbc.com","investing.com","wsj.com","bloomberg.com","morningstar.com","investopedia.com","wiseview.ai","barrons.com","apnews.com","thecompanychronicle.com"].some(d=>u.hostname===d||u.hostname.endsWith("."+d))}catch{return false}})
 const source=z.object({url,title:z.string().min(1).max(300),source:z.string().min(1).max(150)})
@@ -23,13 +37,15 @@ const pricingRow=z.object({
   kind:z.enum(["treasury","retail-fuel","premarket-trade","futures-trade"]),asOf:z.union([date,z.string().datetime()]),
   reference:z.object({value:z.number().finite().positive().max(10_000_000),date,kind:z.enum(["prior-close","prior-settlement"])}).strict().optional(),
   source:z.string().min(1).max(100).regex(/^[^<>\r\n]+$/),
-  sourceUrl:z.string().url().max(1024).refine(s=>{try{const u=new URL(s);return u.protocol==="https:"&&!u.username&&!u.password&&!u.hash}catch{return false}})
+  sourceUrl:z.string().url().max(1024).refine(s=>{try{const u=new URL(s);return u.protocol==="https:"&&!u.username&&!u.password&&!u.hash}catch{return false}}),
+  expectedAsOf:date.optional(),
+  ...provenance,
 }).strict().refine(row=>{
   let link:URL;try{link=new URL(row.sourceUrl)}catch{return false}
   if(row.reference&&(row.kind==="premarket-trade"?row.reference.kind!=="prior-close":row.kind==="futures-trade"?row.reference.kind!=="prior-settlement":true))return false
   if(row.kind==="treasury")return row.unit==="percent"&&date.safeParse(row.asOf).success&&row.value<=35&&link.hostname==="home.treasury.gov"
   if(row.kind==="retail-fuel")return row.unit==="usd-gallon"&&date.safeParse(row.asOf).success&&row.value>0&&row.value<25&&link.hostname==="www.eia.gov"
-  return row.value>0&&row.asOf.includes("T")&&(row.unit==="usd"||row.kind==="futures-trade"&&row.unit==="points")&&!link.search
+  return row.value>0&&row.asOf.includes("T")&&(row.unit==="usd"||row.kind==="futures-trade"&&row.unit==="points")&&(!link.search||freeDataHost(link.hostname))
 })
 const reportedEvidence=z.object({url,publisher:z.enum(["Reuters","Yahoo Finance","CNBC","WSJ","Bloomberg","Morningstar","Investopedia","WiseView","Barron's","Associated Press","The Company Chronicle"]),reportedAt:z.string().datetime(),timeKind:z.enum(["observation","report"]).optional()}).strict()
 const reportedMove=z.object({symbol:ticker,label:z.string().min(1).max(64).regex(/^[^<>\r\n]+$/),
@@ -41,9 +57,10 @@ const reportedMove=z.object({symbol:ticker,label:z.string().min(1).max(64).regex
 const timestamp=z.string().datetime()
 const quantSource={
   asOf:timestamp,
+  ...provenance,
   source:z.string().min(1).max(100).regex(/^[^<>\r\n]+$/).refine(s=>!!s.trim()),
   sourceUrl:z.string().url().max(1024).refine(s=>{
-    try{const u=new URL(s);return u.protocol==="https:"&&!u.username&&!u.password&&!u.search&&!u.hash}catch{return false}
+    try{const u=new URL(s);return u.protocol==="https:"&&!u.username&&!u.password&&!u.hash&&(!u.search||freeDataHost(u.hostname))}catch{return false}
   }),
 }
 const metricValue=z.number().finite().min(-1_000_000).max(1_000_000)
@@ -64,10 +81,13 @@ const lastVerifiedMarket=z.object({
   capturedAt:timestamp,
   pricing:z.array(pricingRow).max(19),
   reportedTape:z.array(reportedMove).max(24),
+  lateCaptureAt:z.string().datetime().optional(),
+  hygiene:hygiene.optional(),
 }).strict()
 const brief=z.object({
   flagship:flagship.optional(),pricing:z.array(pricingRow).max(19).optional(),pricingCapturedAt:z.string().datetime().optional(),reportedTape:z.array(reportedMove).max(24).optional(),
   quant:z.array(tickerResearch).max(24).optional(),lastVerifiedMarket:lastVerifiedMarket.optional(),
+  lateCaptureAt:z.string().datetime().optional(),hygiene:hygiene.optional(),
   executive:fullStory,market:z.array(fullStory).min(1).max(7),outlook:z.array(fullStory).min(1).max(5),
   secAnalysis:z.array(z.object({url,whatChanged:prose(550).refine(s=>s.trim().length>=30),whyItMatters:prose(550).refine(s=>s.trim().length>=30),whatToWatch:prose(550).refine(s=>s.trim().length>=30).optional()}).strict()).max(8),
   podcast,
@@ -151,6 +171,16 @@ export const researchEditionSchema=z.object({schemaVersion:z.literal(1),editionI
       old.reportedTape.every(r=>r.evidence.every(e=>observedBy(e.reportedAt,cutoff)))
   })
 export const fullResearchEditionSchema=researchEditionSchema.refine(ed=>!!ed.research.brief&&ed.research.brief.secAnalysis.every(a=>!!a.whatToWatch))
+export const DATA_UNAVAILABLE="data unavailable"
+export function isDataUnavailable(value:unknown):boolean{
+  return typeof value==="string"&&value.trim().toLowerCase()===DATA_UNAVAILABLE
+}
+export function isPricingUnavailable(note:string):boolean{
+  return note.startsWith("Pricing unavailable")
+}
+export function targetProviderLabel(source:string|undefined,fallback:string):string{
+  return source==="Yahoo Finance consensus"?source:fallback
+}
 export type ResearchEdition=z.infer<typeof researchEditionSchema>
 export type TickerResearch=z.infer<typeof tickerResearch>
 export const storedEditionSchema=z.union([researchEditionSchema,morningEditionSchema])

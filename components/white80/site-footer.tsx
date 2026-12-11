@@ -74,6 +74,14 @@ export function SiteFooter() {
           not guarantee future results.
         </p>
 
+        <p className="mt-6 max-w-3xl font-mono text-[11px] leading-relaxed text-[#6e6a5e]">
+          {process.env.WHITE80_POSTAL_ADDRESS?.trim() || "Postal address: set WHITE80_POSTAL_ADDRESS before subscriber email."}
+        </p>
+        <p className="mt-3 max-w-3xl font-mono text-[11px] leading-relaxed text-[#6e6a5e]">
+          To stop the daily brief, use the unsubscribe link in any edition email. Unsubscribing stops email to that
+          address and does not cancel a paid membership.
+        </p>
+
         <div className="mt-6 pt-6 border-t border-[#262620] flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
           <p className="font-mono text-[10px] text-[#6e6a5e]">
             © {new Date().getFullYear()} White 80. All rights reserved.

@@ -1,9 +1,6 @@
-"use client"
-
-import { useState } from "react"
 import { PageHeader } from "@/components/white80/page-header"
 import { SiteFooter } from "@/components/white80/site-footer"
-import { ChevronDown, ChevronUp } from "lucide-react"
+import { FaqList } from "@/components/white80/faq-list"
 import Link from "next/link"
 
 const FAQ_ITEMS = [
@@ -32,6 +29,10 @@ const FAQ_ITEMS = [
     answer: "Yes, you can cancel your subscription at any time from your account settings or by contacting support. Your access continues until the end of your current billing period."
   },
   {
+    question: "How do I unsubscribe from the daily brief?",
+    answer: "Every brief email has an unsubscribe link at the bottom. That link stops email to that address. It does not cancel a paid membership or change billing. To cancel a membership, use Account or contact support@white80.io."
+  },
+  {
     question: "Is my data secure?",
     answer: "Absolutely. Your API keys are encrypted and stored securely. We never share your data with third parties. All communications are encrypted using industry-standard TLS."
   },
@@ -49,31 +50,6 @@ const FAQ_ITEMS = [
   },
 ]
 
-function FAQItem({ question, answer }: { question: string; answer: string }) {
-  const [isOpen, setIsOpen] = useState(false)
-  
-  return (
-    <div className="border border-[#262620] overflow-hidden">
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between p-4 text-left hover:bg-[#0a0a0a] transition-colors"
-      >
-        <span className="font-mono text-sm text-[#f4f0e6]">{question}</span>
-        {isOpen ? (
-          <ChevronUp className="w-4 h-4 text-[#c8ff00] shrink-0" />
-        ) : (
-          <ChevronDown className="w-4 h-4 text-[#6e6a5e] shrink-0" />
-        )}
-      </button>
-      {isOpen && (
-        <div className="px-4 pb-4 text-sm text-[#6e6a5e] leading-relaxed">
-          {answer}
-        </div>
-      )}
-    </div>
-  )
-}
-
 export default function FAQPage() {
   return (
     <div className="min-h-screen bg-[#0a0a0a]">
@@ -87,11 +63,7 @@ export default function FAQPage() {
           </p>
         </div>
 
-        <div className="space-y-3">
-          {FAQ_ITEMS.map((item, i) => (
-            <FAQItem key={i} question={item.question} answer={item.answer} />
-          ))}
-        </div>
+        <FaqList items={FAQ_ITEMS} />
 
         <div className="mt-12 text-center">
           <p className="text-[#6e6a5e] text-sm mb-4">Still have questions?</p>
