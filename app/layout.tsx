@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import { Bebas_Neue, DM_Mono, DM_Sans } from 'next/font/google'
 import { GrowthAnalytics } from '@/components/newsletter/growth-analytics'
+import { SITE_ORIGIN } from '@/lib/growth'
+import { HOME_DESCRIPTION, HOME_TITLE } from '@/lib/public-metadata'
 import './globals.css'
 
 const bebasNeue = Bebas_Neue({
@@ -25,9 +27,9 @@ const dmSans = DM_Sans({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.white80.io'),
-  title: 'White 80 Pro — Daily Market Intelligence',
-  description: 'Daily source-linked market research, qualitative bull and bear cases, and an interactive risk/reward scenario lab. One Pro membership.',
+  metadataBase: new URL(SITE_ORIGIN),
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
   generator: 'v0.app',
   icons: {
     icon: [
@@ -51,7 +53,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
+  userScalable: true,
   themeColor: "#0A0A0A",
 }
 

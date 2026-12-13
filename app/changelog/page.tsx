@@ -1,6 +1,10 @@
+import type { Metadata } from "next"
 import { PageHeader } from "@/components/white80/page-header"
 import { SiteFooter } from "@/components/white80/site-footer"
 import { Sparkles, Bug, Zap, Shield, BarChart3 } from "lucide-react"
+import { changelogMetadata } from "@/lib/public-metadata"
+
+export const metadata: Metadata = changelogMetadata
 
 const CHANGELOG_ENTRIES = [
   {

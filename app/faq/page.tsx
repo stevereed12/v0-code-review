@@ -1,7 +1,11 @@
+import type { Metadata } from "next"
 import { PageHeader } from "@/components/white80/page-header"
 import { SiteFooter } from "@/components/white80/site-footer"
 import { FaqList } from "@/components/white80/faq-list"
 import Link from "next/link"
+import { faqMetadata } from "@/lib/public-metadata"
+
+export const metadata: Metadata = faqMetadata
 
 const FAQ_ITEMS = [
   {

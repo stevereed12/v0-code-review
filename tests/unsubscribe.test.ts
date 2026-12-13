@@ -125,11 +125,12 @@ test("suppression list requires a 32-character bearer compared in constant time"
   assert.equal(bearerAuthorized("Bearer " + deps.secret + "x", deps.secret), "unauthorized")
 })
 
-test("footer and FAQ mention unsubscribe and the postal address stays an env placeholder", () => {
+test("footer and FAQ mention unsubscribe and the postal line is env-only", () => {
   const footer = readFileSync("components/white80/site-footer.tsx", "utf8")
   const faq = readFileSync("app/faq/page.tsx", "utf8") + readFileSync("components/newsletter/faq-section.tsx", "utf8")
-  assert.match(footer, /WHITE80_POSTAL_ADDRESS/)
+  assert.match(footer, /postalAddressFromEnv\(process\.env\.WHITE80_POSTAL_ADDRESS\)/)
   assert.match(footer, /unsubscribe/i)
+  assert.doesNotMatch(footer, /set WHITE80_POSTAL_ADDRESS/)
   assert.doesNotMatch(footer, /\d+ [A-Z][a-z]+ (Street|Avenue|Road|Blvd)/)
   assert.match(faq, /unsubscribe/i)
 })
