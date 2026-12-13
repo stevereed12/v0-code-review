@@ -5,7 +5,7 @@ export const stages = ["prepare","massive_snapshot","massive_news","nasdaq_calen
 const count = z.number().int().nonnegative().max(1000000000)
 export const metricsSchema = z.object({
   durationMs: count.optional(), editorialWords: count.optional(), catalysts: count.optional(), rotation: count.optional(), signals: count.optional(), attempt: z.number().int().min(1).max(2).optional(),
-  missingSections: z.array(z.enum(["research","executive","market","ai","rocket","sec","outlook","podcast","catalysts","rotation","verdict","vibe","signals","depth"])).min(1).max(14).optional(), checked: count.optional(), passed: count.optional(), omitted: count.optional(),
+  missingSections: z.array(z.enum(["research","executive","market","market_pricing","ai","rocket","sec","outlook","podcast","catalysts","rotation","verdict","vibe","signals","depth"])).min(1).max(15).optional(), checked: count.optional(), passed: count.optional(), omitted: count.optional(),
   omittedTickers: z.array(z.string().regex(/^[A-Z][A-Z0-9.-]{0,9}$/)).max(100).optional(),
   quotes: count.optional(), news: count.optional(), earnings: count.optional(), economic: count.optional(),
   inputTokens: count.optional(), outputTokens: count.optional(), cachedInputTokens: count.optional(),

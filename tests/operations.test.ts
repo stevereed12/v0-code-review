@@ -21,6 +21,11 @@ test("usage and estimates do not pretend missing attempts are free",()=>{
   assert.equal(summarizeOps([start,event,{...start,eventId:randomUUID()}]).estimatedUsd,null)
   assert.equal(eventSchema.safeParse({...event,metrics:{recipients:5,accepted:2,failed:1}}).success,false)
 })
+test("a market pricing hold is a valid operations event",()=>{
+  const held:OpsEvent={...event,eventId:randomUUID(),stage:"publish",status:"failed",metrics:{reason:"quality_failed",missingSections:["market_pricing"]}}
+  assert.equal(eventSchema.safeParse(held).success,true)
+  assert.equal(eventSchema.safeParse({...held,metrics:{reason:"quality_failed",missingSections:["inbox"]}}).success,false)
+})
 
 test("unified member landing bypasses legacy API-key onboarding and retains checkout verification",()=>{
   const dashboard=readFileSync("app/dashboard/page.tsx","utf8")
