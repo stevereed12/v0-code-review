@@ -1,6 +1,7 @@
 "use server"
 
 import Stripe from "stripe"
+import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 
 function getStripeClient() {
@@ -49,8 +50,8 @@ export async function verifyCheckoutSession(sessionId: string) {
       return { error: "No subscription found" }
     }
 
-    // Update user profile with subscription info
-    const { error: updateError } = await supabase
+    // Billing columns are server-managed. The signed-in role cannot update them.
+    const { error: updateError } = await createAdminClient()
       .from("profiles")
       .update({
         subscription_status: "active",

@@ -2,6 +2,7 @@
 
 import Stripe from "stripe"
 import { getProduct } from "@/lib/products"
+import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 
 function getStripeClient() {
@@ -54,10 +55,12 @@ export async function createCheckoutSession(productId: string, clientOrigin?: st
       })
       customerId = customer.id
 
-      await supabase
+      // stripe_customer_id is server-managed. The signed-in role cannot update it.
+      const { error: profileError } = await createAdminClient()
         .from("profiles")
         .update({ stripe_customer_id: customerId })
         .eq("id", user.id)
+      if (profileError) throw profileError
     }
 
     const session = await stripe.checkout.sessions.create({
