@@ -1,8 +1,11 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
-import { Mail, MessageSquare, Clock } from "lucide-react"
+import { Mail } from "lucide-react"
 import { sendContactMessage } from "@/app/actions/contact"
+
+const inputClass =
+  "w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none"
 
 export function ContactForm() {
   const [submitted, setSubmitted] = useState(false)
@@ -32,138 +35,84 @@ export function ContactForm() {
     setSubmitted(true)
   }
 
+  if (submitted) {
+    return (
+      <div className="rounded-2xl border border-border bg-card px-6 py-12 text-center">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+          <Mail className="h-6 w-6" aria-hidden="true" />
+        </div>
+        <h2 className="text-lg font-semibold">Message sent</h2>
+        <p className="mt-2 text-sm text-muted-foreground">We&apos;ll get back to you within 24 hours.</p>
+      </div>
+    )
+  }
+
   return (
-    <div className="max-w-4xl mx-auto px-4 py-16">
-      <div className="text-center mb-12">
-        <h1 className="font-display text-5xl md:text-6xl text-[#f4f0e6] mb-4">GET IN TOUCH</h1>
-        <p className="text-[#6e6a5e] font-mono text-sm">
-          Have questions? We&apos;re here to help.
+    <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl border border-border bg-card p-6">
+      <div>
+        <label htmlFor="contact-name" className="mb-1.5 block text-sm font-medium">
+          Name
+        </label>
+        <input id="contact-name" type="text" name="name" required autoComplete="name" className={inputClass} placeholder="Your name" />
+      </div>
+      <div>
+        <label htmlFor="contact-email" className="mb-1.5 block text-sm font-medium">
+          Email
+        </label>
+        <input
+          id="contact-email"
+          type="email"
+          name="email"
+          required
+          autoComplete="email"
+          className={inputClass}
+          placeholder="you@example.com"
+        />
+      </div>
+      <div>
+        <label htmlFor="contact-subject" className="mb-1.5 block text-sm font-medium">
+          Topic
+        </label>
+        <select id="contact-subject" name="subject" required className={inputClass} defaultValue="">
+          <option value="" disabled>
+            Select a topic
+          </option>
+          <option value="general">General question</option>
+          <option value="support">Technical support</option>
+          <option value="billing">Billing</option>
+          <option value="feature">Feature request</option>
+          <option value="bug">Bug report</option>
+        </select>
+      </div>
+      <div>
+        <label htmlFor="contact-message" className="mb-1.5 block text-sm font-medium">
+          Message
+        </label>
+        <textarea
+          id="contact-message"
+          name="message"
+          required
+          rows={5}
+          className={`${inputClass} resize-y`}
+          placeholder="How can we help?"
+        />
+      </div>
+      {error && (
+        <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+          {error}
         </p>
-      </div>
-
-      <div className="grid md:grid-cols-2 gap-8">
-        <div className="space-y-6">
-          <div className="bg-[#0a0a0a] border border-[#262620] rounded-lg p-6">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-[#c8ff00]/10 rounded-lg flex items-center justify-center">
-                <Mail className="w-5 h-5 text-[#c8ff00]" />
-              </div>
-              <div>
-                <div className="font-mono text-[10px] text-[#6e6a5e] tracking-wider">EMAIL</div>
-                <a href="mailto:contact@white80.io" className="text-[#f4f0e6] hover:text-[#c8ff00] transition-colors">
-                  contact@white80.io
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-[#0a0a0a] border border-[#262620] rounded-lg p-6">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-[#f4f0e6]/10 rounded-lg flex items-center justify-center">
-                <MessageSquare className="w-5 h-5 text-[#f4f0e6]" />
-              </div>
-              <div>
-                <div className="font-mono text-[10px] text-[#6e6a5e] tracking-wider">LIVE CHAT</div>
-                <span className="text-[#f4f0e6]">Coming soon</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-[#0a0a0a] border border-[#262620] rounded-lg p-6">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-[#c8ff00]/10 rounded-lg flex items-center justify-center">
-                <Clock className="w-5 h-5 text-[#c8ff00]" />
-              </div>
-              <div>
-                <div className="font-mono text-[10px] text-[#6e6a5e] tracking-wider">RESPONSE TIME</div>
-                <span className="text-[#f4f0e6]">Within 24 hours</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-[#0a0a0a] border border-[#262620] rounded-lg p-6">
-          {submitted ? (
-            <div className="text-center py-8">
-              <div className="w-12 h-12 bg-[#c8ff00]/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Mail className="w-6 h-6 text-[#c8ff00]" />
-              </div>
-              <h3 className="text-lg font-bold text-white mb-2">Message Sent!</h3>
-              <p className="text-[#6e6a5e] text-sm">
-                We&apos;ll get back to you within 24 hours.
-              </p>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block font-mono text-[10px] text-[#6e6a5e] tracking-wider mb-1.5">
-                  NAME
-                </label>
-                <input
-                  type="text"
-                  name="name"
-                  required
-                  className="w-full bg-[#0a0a0a] border border-[#262620] rounded px-3 py-2 text-sm text-[#f4f0e6] placeholder:text-[#6e6a5e] focus:outline-none focus:border-[#c8ff00]/50"
-                  placeholder="Your name"
-                />
-              </div>
-              <div>
-                <label className="block font-mono text-[10px] text-[#6e6a5e] tracking-wider mb-1.5">
-                  EMAIL
-                </label>
-                <input
-                  type="email"
-                  name="email"
-                  required
-                  className="w-full bg-[#0a0a0a] border border-[#262620] rounded px-3 py-2 text-sm text-[#f4f0e6] placeholder:text-[#6e6a5e] focus:outline-none focus:border-[#c8ff00]/50"
-                  placeholder="you@example.com"
-                />
-              </div>
-              <div>
-                <label className="block font-mono text-[10px] text-[#6e6a5e] tracking-wider mb-1.5">
-                  SUBJECT
-                </label>
-                <select
-                  name="subject"
-                  required
-                  className="w-full bg-[#0a0a0a] border border-[#262620] rounded px-3 py-2 text-sm text-[#f4f0e6] focus:outline-none focus:border-[#c8ff00]/50"
-                >
-                  <option value="">Select a topic</option>
-                  <option value="general">General Question</option>
-                  <option value="support">Technical Support</option>
-                  <option value="billing">Billing Issue</option>
-                  <option value="feature">Feature Request</option>
-                  <option value="bug">Bug Report</option>
-                </select>
-              </div>
-              <div>
-                <label className="block font-mono text-[10px] text-[#6e6a5e] tracking-wider mb-1.5">
-                  MESSAGE
-                </label>
-                <textarea
-                  name="message"
-                  required
-                  rows={4}
-                  className="w-full bg-[#0a0a0a] border border-[#262620] rounded px-3 py-2 text-sm text-[#f4f0e6] placeholder:text-[#6e6a5e] focus:outline-none focus:border-[#c8ff00]/50 resize-none"
-                  placeholder="How can we help?"
-                />
-              </div>
-              {error ? (
-                <div className="bg-[#f87171]/10 border border-[#f87171]/30 rounded px-3 py-2 text-[#f87171] font-mono text-xs">
-                  {error}
-                </div>
-              ) : null}
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-[#c8ff00] hover:bg-[#c8ff00]/90 text-[#0a0a0a] font-mono text-sm py-2.5 rounded transition-colors disabled:opacity-50"
-              >
-                {loading ? "SENDING..." : "SEND MESSAGE"}
-              </button>
-            </form>
-          )}
-        </div>
-      </div>
-    </div>
+      )}
+      <button
+        type="submit"
+        disabled={loading}
+        className="w-full rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-85 disabled:opacity-50"
+      >
+        {loading ? "Sending..." : "Send message"}
+      </button>
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        The form emails contact@white80.io. It is not stored as a separate database record. Unsubscribing from the brief
+        is separate: use the link in a brief email.
+      </p>
+    </form>
   )
 }

@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
-import { PageHeader } from "@/components/white80/page-header"
-import { SiteFooter } from "@/components/white80/site-footer"
-import { Sparkles, Bug, Zap, Shield, BarChart3 } from "lucide-react"
+import { Bug, Shield, Sparkles, Zap } from "lucide-react"
+import { PublicShell } from "@/components/newsletter/public-shell"
 import { changelogMetadata } from "@/lib/public-metadata"
 
 export const metadata: Metadata = changelogMetadata
@@ -59,51 +58,48 @@ const CHANGELOG_ENTRIES = [
 ]
 
 const TYPE_CONFIG = {
-  feature: { icon: Sparkles, color: "text-[#c8ff00]", bg: "bg-[#c8ff00]/10" },
-  improvement: { icon: Zap, color: "text-[#f4f0e6]", bg: "bg-[#f4f0e6]/10" },
-  fix: { icon: Bug, color: "text-[#fb923c]", bg: "bg-[#fb923c]/10" },
-  security: { icon: Shield, color: "text-[#c8ff00]", bg: "bg-[#c8ff00]/10" },
+  feature: { icon: Sparkles, label: "Feature" },
+  improvement: { icon: Zap, label: "Improvement" },
+  fix: { icon: Bug, label: "Fix" },
+  security: { icon: Shield, label: "Security" },
 }
 
 export default function ChangelogPage() {
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
-      <PageHeader currentPath="/changelog" />
-      
-      <div className="max-w-3xl mx-auto px-4 py-16">
-        <div className="text-center mb-12">
-          <h1 className="font-display text-5xl md:text-6xl text-[#f4f0e6] mb-4">CHANGELOG</h1>
-          <p className="text-[#6e6a5e] font-mono text-sm">
-            New features, improvements, and fixes
-          </p>
-        </div>
+    <PublicShell>
+      <main className="mx-auto max-w-3xl px-4 py-16">
+        <header className="mb-10">
+          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">White 80</p>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">Changelog</h1>
+          <p className="mt-3 text-muted-foreground">New features, improvements, and fixes.</p>
+        </header>
 
-        <div className="space-y-6">
-          {CHANGELOG_ENTRIES.map((entry, i) => {
+        <div className="space-y-4">
+          {CHANGELOG_ENTRIES.map((entry) => {
             const config = TYPE_CONFIG[entry.type]
             const Icon = config.icon
-            
+
             return (
-              <div key={i} className="bg-[#0a0a0a] border border-[#262620] rounded-lg p-5">
+              <article key={entry.version} className="rounded-2xl border border-border bg-card p-5">
                 <div className="flex items-start gap-4">
-                  <div className={`w-10 h-10 ${config.bg} rounded-lg flex items-center justify-center shrink-0`}>
-                    <Icon className={`w-5 h-5 ${config.color}`} />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-3 mb-2 flex-wrap">
-                      <span className="font-mono text-xs text-[#6e6a5e]">v{entry.version}</span>
-                      <span className="font-mono text-xs text-[#6e6a5e]">{entry.date}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                      <span className="font-mono">v{entry.version}</span>
+                      <span>{entry.date}</span>
+                      <span className="font-mono uppercase tracking-wider">{config.label}</span>
                     </div>
-                    <h3 className="text-lg font-bold text-white mb-2">{entry.title}</h3>
-                    <p className="text-sm text-[#6e6a5e] leading-relaxed">{entry.description}</p>
+                    <h2 className="mt-2 text-lg font-semibold">{entry.title}</h2>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{entry.description}</p>
                   </div>
                 </div>
-              </div>
+              </article>
             )
           })}
         </div>
-      </div>
-      <SiteFooter />
-    </div>
+      </main>
+    </PublicShell>
   )
 }

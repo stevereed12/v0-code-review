@@ -3,13 +3,14 @@ import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import { SITE_ORIGIN } from "../lib/growth"
 import { postalAddressFromEnv } from "../lib/postal-address"
-import { authMetadata, changelogMetadata, contactMetadata, faqMetadata, homeMetadata, privacyMetadata, termsMetadata } from "../lib/public-metadata"
+import { authMetadata, changelogMetadata, contactMetadata, disclaimerMetadata, faqMetadata, homeMetadata, privacyMetadata, termsMetadata } from "../lib/public-metadata"
 import { publicSitemapPaths } from "../lib/public-sitemap-paths"
 
 const pages = [
   homeMetadata,
   privacyMetadata,
   termsMetadata,
+  disclaimerMetadata,
   contactMetadata,
   faqMetadata,
   changelogMetadata,
