@@ -1,5 +1,7 @@
+import "server-only"
 import Link from "next/link"
 import { X_HANDLE, X_PROFILE } from "@/lib/growth"
+import { postalAddressFromEnv } from "@/lib/postal-address"
 
 const PRODUCT_LINKS = [
   { href: "/#briefs", label: "The Platform" },
@@ -17,6 +19,8 @@ const COMPANY_LINKS = [
 ]
 
 export function SiteFooter() {
+  const postalAddress = postalAddressFromEnv(process.env.WHITE80_POSTAL_ADDRESS)
+
   return (
     <footer className="border-t border-[#262620] bg-[#0a0a0a]">
       <div className="max-w-6xl mx-auto px-4 py-12">
@@ -74,10 +78,18 @@ export function SiteFooter() {
           not guarantee future results.
         </p>
 
-        <p className="mt-6 max-w-3xl font-mono text-[11px] leading-relaxed text-[#6e6a5e]">
-          {process.env.WHITE80_POSTAL_ADDRESS?.trim() || "Postal address: set WHITE80_POSTAL_ADDRESS before subscriber email."}
-        </p>
-        <p className="mt-3 max-w-3xl font-mono text-[11px] leading-relaxed text-[#6e6a5e]">
+        {postalAddress ? (
+          <p className="mt-6 max-w-3xl font-mono text-[11px] leading-relaxed text-[#6e6a5e]">
+            {postalAddress}
+          </p>
+        ) : null}
+        <p
+          className={
+            postalAddress
+              ? "mt-3 max-w-3xl font-mono text-[11px] leading-relaxed text-[#6e6a5e]"
+              : "mt-6 max-w-3xl font-mono text-[11px] leading-relaxed text-[#6e6a5e]"
+          }
+        >
           To stop the daily brief, use the unsubscribe link in any edition email. Unsubscribing stops email to that
           address and does not cancel a paid membership.
         </p>
