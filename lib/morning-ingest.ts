@@ -6,6 +6,8 @@ const maxBytes = 256 * 1024
 const digest = (s: string) => createHash("sha256").update(s).digest()
 const reply = (data: object, status: number) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } })
+const editionIssues = (issues: { path: (string | number)[]; message: string }[]) =>
+  issues.slice(0, 5).map((issue) => `${issue.path.join(".")}: ${issue.message}`)
 
 async function readBody(request: Request): Promise<string | null> {
   const reader = request.body?.getReader()
@@ -60,18 +62,27 @@ export async function ingestMorningEdition(request: Request, deps: IngestDepende
   // Optional provenance (retrievedAt, session, stale, hygiene, lateCaptureAt) stays on the
   // payload. The research schema lists those fields; do not strip unknown keys here.
   const parsed = storedEditionSchema.safeParse(body)
-  if (!parsed.success) return reply({ error: "Invalid edition schema" }, 422)
+  if (!parsed.success) {
+    console.error("Invalid edition schema", editionIssues(parsed.error.issues))
+    return reply({ error: "Invalid edition schema" }, 422)
+  }
   const ed = parsed.data
   const now = deps.now()
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit",
   }).format(now)
-  if (ed.sessionDate !== today || Date.parse(ed.capturedAt) > +now + 60_000)
+  if (ed.sessionDate !== today || Date.parse(ed.capturedAt) > +now + 60_000) {
+    console.error("Edition is not for the current session", editionIssues([]))
     return reply({ error: "Edition is not for the current session" }, 422)
+  }
 
   // Same authenticated schema and date checks as a publish, with zero storage calls.
   if (options.validateOnly) {
-    if (!fullResearchEditionSchema.safeParse(body).success) return reply({ error: "Incomplete research brief" }, 422)
+    const complete = fullResearchEditionSchema.safeParse(body)
+    if (!complete.success) {
+      console.error("Incomplete research brief", editionIssues(complete.error.issues))
+      return reply({ error: "Incomplete research brief" }, 422)
+    }
     return reply({ editionId: ed.editionId, status: "validated", canonicalSha256: canonicalDigest(body) }, 200)
   }
 
