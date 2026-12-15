@@ -1,0 +1,698 @@
+{
+ "as_of": "2026-11-29 (Sunday). Email says 'Generated 5:02 PM ET'; prices are believed to be Fri Nov 27 closes (Betty's Nov 29 notes) but the email does not label the price date",
+ "source_email": {
+  "from": "White 80 <brief@white80.io>",
+  "subject": "White 80 Rocket Scout - Sunday, November 29, 2026",
+  "sent_utc": "2026-11-29T22:02:21Z",
+  "sent_pt": "2026-11-29 14:02 PT",
+  "gmail_message_id": "1a22954a3fd10d83",
+  "note": "Last production Scout. The Dec 6 and Dec 13 Scouts never arrived (as of Dec 14)."
+ },
+ "headline": {
+  "title": "WHITE80 ROCKET SCOUT",
+  "subtitle": "AI Infrastructure Rockets",
+  "board_title": "ROCKET BOARD - TOP 10 OF 32 SCORED"
+ },
+ "context_prose": "The AI infrastructure trade enters December 2026 in a state of violent bifurcation: hyperscaler capex commitments are tracking toward an estimated $237 billion in a single quarter while free cash flow at the same firms has gone negative, forcing the market to confront the gap between spending and return. A brutal November selloff \u2014 the Philadelphia Semiconductor Index suffered its second-worst single-day decline on record on November 5 \u2014 was compounded by NVIDIA leadership turmoil, Democrat midterm wins that raised data center regulation fears, and Intel's historic 29% single-session collapse, collectively shredding three months of gains across the entire stack. Semiconductor lead times have simultaneously stretched to 26 weeks as AI-driven demand collides with TSMC N3 wafer capacity constraints, confirming that the physical bottlenecks scored in this board are real even as sentiment has turned deeply negative. The setup is therefore classic LAUNCHPAD territory for the best-scored names: fundamentals and analyst estimates are rising while prices have cratered, creating the expectation gaps the board is explicitly built to exploit.",
+ "state_legend": {
+  "LAUNCHPAD": "fundamentals improving, price hasn't moved",
+  "IGNITION": "everything accelerating together",
+  "FLIGHT": "confirmed winner",
+  "ORBIT": "stretched",
+  "REENTRY": "deteriorating",
+  "WATCH": "used on the board but not defined in the email's legend line"
+ },
+ "scoring_method_note": "The email does NOT define how the 0-100 STOCK score or the state is assigned (no weights, no thresholds). Per name it lists seven sub-scores: Bottleneck, Revisions, Acceleration, Catalyst, Expectation gap, Valuation, Price confirm. Footer: 'All scores, strikes and expiries computed deterministically from Polygon + FMP data. The model writes prose only - it cannot edit numbers.' Sub-scores that could not be computed show n/a plus a reason. Observation only, not a formula: n/a sub-scores appear to be left out, and the score is not a simple average of the shown sub-scores (TLN: Bottleneck 95 and Price confirm 75 average 85, board score 87). The scoring code lives in White80's pipeline and is not visible from the email.",
+ "data_quality_flags": [
+  "Only AMD, NVDA and TSM have Revisions and Expectation gap sub-scores; the other 7 names show them as n/a ('FMP estimates unavailable' / 'price target unavailable').",
+  "Acceleration, Catalyst and Valuation are n/a for all 10 names (FMP income statements unavailable; no confirmed earnings date; valuation history unavailable).",
+  "Every name shows 'CONTRACTS: No liquid contracts passing filters'; the CONTRACT column is '-' for all.",
+  "The email carries no earnings dates and no contract strikes/expiries."
+ ],
+ "footer": "Generated 5:02 PM ET \u00b7 Not financial advice. Long-dated options can go to zero.",
+ "columns": {
+  "rank": "position on the board, 1 = top",
+  "ticker": "symbol",
+  "layer": "AI-infrastructure layer",
+  "state": "LAUNCHPAD / IGNITION / FLIGHT / ORBIT / REENTRY / WATCH",
+  "stock_score": "0-100 composite 'STOCK' score",
+  "contract_score": "options-contract score; null when no contract passes filters",
+  "velocity": "VEL column: change vs prior edition (arrow + number; units as printed)",
+  "price": "last price in the email, USD",
+  "chg_3mo_pct": "3-month price change %",
+  "sub_scores": "{score|null, note} for each of the seven sub-scores",
+  "contracts": "option contracts listed; empty list for all names",
+  "summary_prose": "LLM-written rationale",
+  "catalysts_prose": "LLM-written catalysts",
+  "risk_prose": "LLM-written risk"
+ },
+ "board": [
+  {
+   "rank": 1,
+   "ticker": "AMD",
+   "layer": "Compute",
+   "state": "LAUNCHPAD",
+   "stock_score": 84,
+   "contract_score": null,
+   "velocity_arrow": "\u25b6",
+   "velocity": -0.2,
+   "price": 424.54,
+   "chg_3mo_pct": -8.8,
+   "sub_scores": {
+    "bottleneck": {
+     "score": 70,
+     "note": "Compute: MI-series challenger"
+    },
+    "revisions": {
+     "score": 100,
+     "note": "avg fwd-estimate change +11.7% over 30/60/90d"
+    },
+    "acceleration": {
+     "score": null,
+     "note": "FMP income statements unavailable"
+    },
+    "catalyst": {
+     "score": null,
+     "note": "no confirmed earnings date"
+    },
+    "expectation_gap": {
+     "score": 100,
+     "note": "consensus target $662 = +56% vs -9% 3mo move",
+     "consensus_target": 662,
+     "target_upside_pct": 56
+    },
+    "valuation": {
+     "score": null,
+     "note": "valuation history unavailable"
+    },
+    "price_confirm": {
+     "score": 46,
+     "note": "<50MA, 50>200, RS vs SPY -3%",
+     "technical": "<50MA, 50>200,",
+     "rs_vs_spy_pct": -3
+    }
+   },
+   "summary_prose": "AMD earns LAUNCHPAD status on the strength of a perfect 100 Revisions score \u2014 forward estimates have been revised upward an average of 11.7% across the 30, 60, and 90-day windows \u2014 paired with an Expectation Gap score of 100, reflecting a consensus target of $662 against a price that has been smashed 9% over three months to $424. The Bottleneck score of 70 acknowledges AMD's challenger status in Compute: the MI-series is a credible alternative to NVIDIA's GPU monopoly, and Microsoft's activation of the first AMD Helios rack-scale system in an Azure research lab on November 23 \u2014 integrating 72 GPUs and 31 terabytes of HBM \u2014 signals that the hyperscaler diversification trade is live. Price confirmation is the weak link at 46, with AMD trading below its 50-day MA and posting relative strength of -3% versus SPY, so the market has not yet endorsed what the analysts are pricing in.",
+   "catalysts_prose": "The Microsoft Helios lab validation (confirmed November 23, 2026) is the first tangible proof-of-concept milestone; a broader Azure production rollout, if announced, would be the next hard catalyst, though no specific date is confirmed. TensorWave's six-year OpenAI deal announced November 16 adds a secondary AI compute demand signal that benefits AMD as a data center GPU alternative.",
+   "risk_prose": "AMD carries geopolitical overhang: the stock has faced scrutiny over alleged links with blacklisted Chinese entities, which could trigger export-control restrictions and impair its data center GPU revenue runway. Additionally, with no confirmed earnings date and Acceleration unavailable, the market has no near-term fundamental event to force a re-rating toward the $662 consensus target.",
+   "contracts": []
+  },
+  {
+   "rank": 2,
+   "ticker": "NVDA",
+   "layer": "Compute",
+   "state": "LAUNCHPAD",
+   "stock_score": 69,
+   "contract_score": null,
+   "velocity_arrow": "\u25bc",
+   "velocity": -2.8,
+   "price": 150.49,
+   "chg_3mo_pct": -30.8,
+   "sub_scores": {
+    "bottleneck": {
+     "score": 80,
+     "note": "Compute: GPU standard, well-owned"
+    },
+    "revisions": {
+     "score": 78,
+     "note": "avg fwd-estimate change +5.7% over 30/60/90d"
+    },
+    "acceleration": {
+     "score": null,
+     "note": "FMP income statements unavailable"
+    },
+    "catalyst": {
+     "score": null,
+     "note": "no confirmed earnings date"
+    },
+    "expectation_gap": {
+     "score": 100,
+     "note": "consensus target $256 = +70% vs -31% 3mo move",
+     "consensus_target": 256,
+     "target_upside_pct": 70
+    },
+    "valuation": {
+     "score": null,
+     "note": "valuation history unavailable"
+    },
+    "price_confirm": {
+     "score": 0,
+     "note": "<50MA, 50<200, RS vs SPY -25%",
+     "technical": "<50MA, 50<200,",
+     "rs_vs_spy_pct": -25
+    }
+   },
+   "summary_prose": "NVIDIA scores LAUNCHPAD at 69 on the basis of a 100 Expectation Gap \u2014 consensus targets $256, a 70% premium to the current $150.49 \u2014 and a solid 78 Revisions score reflecting average estimate increases of 5.7% across the 30/60/90-day window, proof that the analyst community is not capitulating despite the stock being down 31% over three months. The Bottleneck score of 80 reflects NVIDIA's status as the defining standard for GPU compute: it still ships the dominant AI training and inference silicon, and its Q3 FY2026 results beat Wall Street expectations in November. The Price Confirmation score of 0 is the board's starkest warning \u2014 NVIDIA is below both its 50-day and 200-day moving averages with relative strength of -25% versus SPY \u2014 meaning the gap between fundamentals and price is wide open but requires a genuine sentiment catalyst to close.",
+   "catalysts_prose": "Jensen Huang's reinstatement as CEO in late November 2026 triggered a one-day 31.5% surge, though a subsequent multi-session selloff erased a large portion of those gains; investor focus now shifts to the Rubin architecture (R100/R200) ramp, expected to be the next major product cycle, though volume production in 2026 is estimated to be constrained to 200,000-300,000 units by TSMC N3 capacity limits. No confirmed earnings date is available for the next report.",
+   "risk_prose": "The governance crisis is not fully resolved: Huang's initial departure following revelations about alleged intelligence community concerns created the sharpest confidence shock in NVIDIA's history, and any recurrence of management instability would destroy the LAUNCHPAD thesis immediately. At -25% relative strength versus SPY and below both moving averages, NVDA is in confirmed technical downtrend and needs sustained positive news flow \u2014 not just one reinstatement bounce \u2014 to rebuild institutional ownership.",
+   "contracts": []
+  },
+  {
+   "rank": 3,
+   "ticker": "TSM",
+   "layer": "Foundry/Packaging",
+   "state": "LAUNCHPAD",
+   "stock_score": 68,
+   "contract_score": null,
+   "velocity_arrow": "\u25b6",
+   "velocity": 0.3,
+   "price": 353.34,
+   "chg_3mo_pct": -15.4,
+   "sub_scores": {
+    "bottleneck": {
+     "score": 90,
+     "note": "Foundry/Packaging: CoWoS advanced packaging is a hard bottleneck"
+    },
+    "revisions": {
+     "score": 55,
+     "note": "avg fwd-estimate change +1.1% over 30/60/90d"
+    },
+    "acceleration": {
+     "score": null,
+     "note": "FMP income statements unavailable"
+    },
+    "catalyst": {
+     "score": null,
+     "note": "no confirmed earnings date"
+    },
+    "expectation_gap": {
+     "score": 100,
+     "note": "consensus target $582 = +65% vs -15% 3mo move",
+     "consensus_target": 582,
+     "target_upside_pct": 65
+    },
+    "valuation": {
+     "score": null,
+     "note": "valuation history unavailable"
+    },
+    "price_confirm": {
+     "score": 37,
+     "note": "<50MA, 50>200, RS vs SPY -10%",
+     "technical": "<50MA, 50>200,",
+     "rs_vs_spy_pct": -10
+    }
+   },
+   "summary_prose": "TSMC earns LAUNCHPAD at 68 anchored by the highest Bottleneck score among the Compute/Foundry names at 90, recognizing that CoWoS advanced packaging is a physically irreplaceable constraint in the AI chip supply chain \u2014 TSMC executives stated in late November 2026 that demand for leading-edge manufacturing capacity continues to exceed available supply. The Expectation Gap of 100 is compelling: consensus targets $582 against a price of $353, a 65% premium, while the stock has been down 15% over three months as sentiment sold everything. The 55 Revisions score is more modest than AMD's, reflecting measured rather than explosive estimate momentum, consistent with TSMC's role as a cyclically exposed foundry rather than a pure-play AI chip designer.",
+   "catalysts_prose": "TSMC's reported $22.6 billion semiconductor facility investment in Texas \u2014 announced late November 2026 and characterized by Wedbush as an encouraging AI signal \u2014 provides a medium-term demand anchor and signals durable confidence from TSMC's own management in the AI infrastructure cycle's longevity. Reports from November 2026 also indicate TSMC is formulating plans to produce vertically stacked 3D DRAM at NVIDIA's behest, which would expand its role further into the memory supply chain, though no production timeline is confirmed.",
+   "risk_prose": "TSMC's Taiwan geopolitical risk remains the existential overhang that no sub-score can capture: any escalation in the Taiwan Strait could cause the kind of supply disruption that makes the $582 consensus target irrelevant overnight. Additionally, the NVIDIA Rubin transition \u2014 with 2026 N3 wafer-outs estimated at a fraction of Blackwell volumes \u2014 could create near-term revenue lumpiness even as the long-cycle thesis strengthens.",
+   "contracts": []
+  },
+  {
+   "rank": 4,
+   "ticker": "TLN",
+   "layer": "Power",
+   "state": "FLIGHT",
+   "stock_score": 87,
+   "contract_score": null,
+   "velocity_arrow": "\u25b2",
+   "velocity": 1.6,
+   "price": 359.64,
+   "chg_3mo_pct": 21.5,
+   "sub_scores": {
+    "bottleneck": {
+     "score": 95,
+     "note": "Power: Nuclear + gas, AWS campus deal"
+    },
+    "revisions": {
+     "score": null,
+     "note": "FMP estimates unavailable"
+    },
+    "acceleration": {
+     "score": null,
+     "note": "FMP income statements unavailable"
+    },
+    "catalyst": {
+     "score": null,
+     "note": "no confirmed earnings date"
+    },
+    "expectation_gap": {
+     "score": null,
+     "note": "price target unavailable",
+     "consensus_target": null,
+     "target_upside_pct": null
+    },
+    "valuation": {
+     "score": null,
+     "note": "valuation history unavailable"
+    },
+    "price_confirm": {
+     "score": 75,
+     "note": ">50MA, 50<200, RS vs SPY +27%",
+     "technical": ">50MA, 50<200,",
+     "rs_vs_spy_pct": 27
+    }
+   },
+   "summary_prose": "Talen Energy is the board's lone FLIGHT name and earns it decisively: a 95 Bottleneck score reflects the fact that behind-the-meter nuclear power co-located with a hyperscaler data center campus is the rarest asset class in the AI infrastructure universe, and TLN's Susquehanna plant is the template everyone else is chasing. The stock is up 21% over three months \u2014 the only ticker on this board with a positive 3-month change \u2014 and Price Confirmation scores 75, with TLN above its 50-day MA and posting relative strength of +27% versus SPY. The AWS nuclear PPA, covering up to 1,920 megawatts of carbon-free power through 2042 with an estimated $18 billion in contract value, provides cash flow visibility that is structurally different from every other name on this board.",
+   "catalysts_prose": "TLN and Amazon are jointly exploring Small Modular Reactor development within Talen's Pennsylvania footprint, an expansion that could materially increase contracted megawatts beyond 2032; this initiative has been confirmed in company filings but no commercial milestones or timelines have been confirmed. Management reaffirmed 2026 Adjusted EBITDA guidance of $1.75B\u2013$2.05B, though no specific next earnings date is available on this board.",
+   "risk_prose": "One analyst model puts fair value at approximately $295.50, implying TLN at $359 is trading above some DCF-based intrinsic value assessments \u2014 the FLIGHT state captures price leading fundamentals, but mean-reversion risk is real if PJM capacity auction pricing weakens or regulatory tightening on data center power rules materializes. High capital spending for nuclear uprates and gas infrastructure could also compress near-term free cash flow.",
+   "contracts": []
+  },
+  {
+   "rank": 5,
+   "ticker": "ANET",
+   "layer": "Networking",
+   "state": "WATCH",
+   "stock_score": 71,
+   "contract_score": null,
+   "velocity_arrow": "\u25b6",
+   "velocity": -0.2,
+   "price": 174.73,
+   "chg_3mo_pct": -10.6,
+   "sub_scores": {
+    "bottleneck": {
+     "score": 90,
+     "note": "Networking: AI ethernet switching leader"
+    },
+    "revisions": {
+     "score": null,
+     "note": "FMP estimates unavailable"
+    },
+    "acceleration": {
+     "score": null,
+     "note": "FMP income statements unavailable"
+    },
+    "catalyst": {
+     "score": null,
+     "note": "no confirmed earnings date"
+    },
+    "expectation_gap": {
+     "score": null,
+     "note": "price target unavailable",
+     "consensus_target": null,
+     "target_upside_pct": null
+    },
+    "valuation": {
+     "score": null,
+     "note": "valuation history unavailable"
+    },
+    "price_confirm": {
+     "score": 43,
+     "note": "<50MA, 50>200, RS vs SPY -5%",
+     "technical": "<50MA, 50>200,",
+     "rs_vs_spy_pct": -5
+    }
+   },
+   "summary_prose": "Arista Networks sits in WATCH at 71, a score that correctly captures a business in fundamental acceleration that has not yet regained price momentum: management raised FY2026 revenue guidance for the third time this year to $12.6 billion, set an AI fabric revenue target of at least $3.5 billion, and confirmed that a fourth major customer completed a production-scale migration from InfiniBand to Ethernet \u2014 a structural win for Arista's open-ecosystem thesis. The Bottleneck score of 90 reflects the judgment that AI Ethernet switching is a genuine architectural constraint as hyperscalers build out 800G cluster fabrics. Price Confirmation at 43 and -5% relative strength versus SPY explain the WATCH rather than LAUNCHPAD state: the stock is below its 50-day MA despite the fundamental momentum, meaning the market has not yet rewarded the guidance raises.",
+   "catalysts_prose": "Arista's scale-up GPU connectivity pilots were scheduled to begin in H2 2026, an expansion beyond scale-out cluster networking that could meaningfully increase content per rack; this was disclosed at the Goldman Sachs Communacopia conference in September 2026 (confirmed), though no specific production deployment dates are confirmed. Investor attention will focus on whether Q4 2026 results, when reported (date unconfirmed), demonstrate that AI fabrics revenue is on a trajectory to meet or exceed the $3.5 billion full-year target.",
+   "risk_prose": "Nvidia's Spectrum-X reached 21.5% of datacenter Ethernet switching revenue in Q1 2026, nearly matching Arista's 20.7%, demonstrating that NVIDIA is pursuing a vertically integrated networking strategy that directly threatens Arista's AI switching share. If optical circuit switching gains traction as an alternative to traditional packet-switched Ethernet in hyperscaler AI fabrics, Arista's core hardware replacement cycle could slow materially.",
+   "contracts": []
+  },
+  {
+   "rank": 6,
+   "ticker": "MU",
+   "layer": "Memory",
+   "state": "WATCH",
+   "stock_score": 70,
+   "contract_score": null,
+   "velocity_arrow": "\u25b6",
+   "velocity": 0.1,
+   "price": 646.95,
+   "chg_3mo_pct": -30.6,
+   "sub_scores": {
+    "bottleneck": {
+     "score": 100,
+     "note": "Memory: HBM supply sold out, structural shortage"
+    },
+    "revisions": {
+     "score": null,
+     "note": "FMP estimates unavailable"
+    },
+    "acceleration": {
+     "score": null,
+     "note": "FMP income statements unavailable"
+    },
+    "catalyst": {
+     "score": null,
+     "note": "no confirmed earnings date"
+    },
+    "expectation_gap": {
+     "score": null,
+     "note": "price target unavailable",
+     "consensus_target": null,
+     "target_upside_pct": null
+    },
+    "valuation": {
+     "score": null,
+     "note": "valuation history unavailable"
+    },
+    "price_confirm": {
+     "score": 25,
+     "note": "<50MA, 50>200, RS vs SPY -25%",
+     "technical": "<50MA, 50>200,",
+     "rs_vs_spy_pct": -25
+    }
+   },
+   "summary_prose": "Micron draws a perfect 100 Bottleneck score \u2014 the board's recognition that HBM supply is structurally sold out and that the company occupies one of only three positions in a true oligopoly \u2014 yet sits in WATCH at 70 because Price Confirmation is a dismal 25, with the stock down 31% over three months, below its 50-day MA, and posting relative strength of -25% versus SPY. The core thesis is that Micron's entire 2026 HBM output is committed under long-term fixed-price contracts, Goldman Sachs characterized the 2026 DRAM supply-demand gap as the most severe in 15 years, and clients are now signing three-to-five-year supply agreements \u2014 a structural shift away from the historical quarterly negotiation pattern that permanently improves revenue visibility. The gap between a maximum-scored bottleneck and near-zero price confirmation defines the WATCH state precisely: the fundamentals are as strong as any name on the board, but the price has been punished with the rest of the semiconductor complex.",
+   "catalysts_prose": "Micron's transition to HBM4 ramps in 2027, with HBM4E in development, represents the next product-cycle catalyst that could reset average selling prices and further tighten the supply-demand balance; no specific launch date is confirmed for volume production. Micron's planned $200 billion in capacity expansion across U.S. and Taiwan fabs is an ongoing multi-year catalyst, though the near-term share price impact depends on whether the market believes the cycle will remain tight through the build.",
+   "risk_prose": "Memory is the most cyclical segment in semiconductors: if AI model efficiency improvements reduce HBM stacks per GPU, or if Samsung or SK Hynix ramp supply faster than demand grows, prices can reverse sharply and the premium valuation collapses. Micron's own 10-K notes explicitly that if HBM demand weakens and suppliers shift capacity to conventional DRAM, the resulting supply surge could be severe.",
+   "contracts": []
+  },
+  {
+   "rank": 7,
+   "ticker": "VST",
+   "layer": "Power",
+   "state": "WATCH",
+   "stock_score": 67,
+   "contract_score": null,
+   "velocity_arrow": "\u25b6",
+   "velocity": 0,
+   "price": 122.65,
+   "chg_3mo_pct": -10.5,
+   "sub_scores": {
+    "bottleneck": {
+     "score": 100,
+     "note": "Power: Merchant power + nuclear near data center corridors"
+    },
+    "revisions": {
+     "score": null,
+     "note": "FMP estimates unavailable"
+    },
+    "acceleration": {
+     "score": null,
+     "note": "FMP income statements unavailable"
+    },
+    "catalyst": {
+     "score": null,
+     "note": "no confirmed earnings date"
+    },
+    "expectation_gap": {
+     "score": null,
+     "note": "price target unavailable",
+     "consensus_target": null,
+     "target_upside_pct": null
+    },
+    "valuation": {
+     "score": null,
+     "note": "valuation history unavailable"
+    },
+    "price_confirm": {
+     "score": 18,
+     "note": "<50MA, 50<200, RS vs SPY -5%",
+     "technical": "<50MA, 50<200,",
+     "rs_vs_spy_pct": -5
+    }
+   },
+   "summary_prose": "Vistra scores WATCH at 67 on a perfect 100 Bottleneck score \u2014 merchant power with nuclear assets positioned adjacent to the most power-hungry data center corridors in ERCOT and PJM is a structural scarcity play \u2014 but the Price Confirmation of 18 and negative price action (-11% over three months, below both the 50-day and 200-day MA with -5% relative strength versus SPY) confirm the stock has been hit hard enough to stall the thesis. Vistra signed a 20-year nuclear PPA with AWS for up to 1,200 MW at Comanche Peak in September 2025 and followed with a 2,609 MW PPA with Meta in January 2026, locking in long-duration hyperscaler revenue that underpins the fundamental case. The WATCH state reflects the tension: the bottleneck is real and the contracts are signed, but the market sold the stock after the Democrat midterm sweep raised fears of tighter data center regulation in Texas.",
+   "catalysts_prose": "Vistra's gas fleet expansion \u2014 including the Lotus 2.6 GW acquisition closed in late 2025 and additional Permian Basin units tripling existing capacity \u2014 provides incremental power-to-data-center revenue growth beyond the nuclear PPAs, with contributions expected in 2026 and 2027 (timing unconfirmed for specific commissioning milestones). Any clarification from regulators or the new Democratic-controlled Congress regarding data center power policy in Texas could serve as a re-rating event in either direction.",
+   "risk_prose": "The November 9 article confirming VST and CEG sold off sharply after the midterm elections highlights that VST has more Texas exposure than CEG, and the Democratic shift in Texas governance is specifically characterized as bad news for the data center market. At VST's current Price Confirmation of 18, below both moving averages, the stock is in a confirmed downtrend and requires a policy catalyst or significant re-rating of the Texas power market to recover.",
+   "contracts": []
+  },
+  {
+   "rank": 8,
+   "ticker": "ALAB",
+   "layer": "Networking",
+   "state": "WATCH",
+   "stock_score": 67,
+   "contract_score": null,
+   "velocity_arrow": "\u25b6",
+   "velocity": 0.1,
+   "price": 206.84,
+   "chg_3mo_pct": -28.5,
+   "sub_scores": {
+    "bottleneck": {
+     "score": 95,
+     "note": "Networking: Connectivity for AI clusters, PCIe/CXL"
+    },
+    "revisions": {
+     "score": null,
+     "note": "FMP estimates unavailable"
+    },
+    "acceleration": {
+     "score": null,
+     "note": "FMP income statements unavailable"
+    },
+    "catalyst": {
+     "score": null,
+     "note": "no confirmed earnings date"
+    },
+    "expectation_gap": {
+     "score": null,
+     "note": "price target unavailable",
+     "consensus_target": null,
+     "target_upside_pct": null
+    },
+    "valuation": {
+     "score": null,
+     "note": "valuation history unavailable"
+    },
+    "price_confirm": {
+     "score": 25,
+     "note": "<50MA, 50>200, RS vs SPY -23%",
+     "technical": "<50MA, 50>200,",
+     "rs_vs_spy_pct": -23
+    }
+   },
+   "summary_prose": "Astera Labs sits in WATCH at 67 with a 95 Bottleneck score, reflecting the board's view that PCIe/CXL connectivity is a genuine cluster-level chokepoint: as AI racks pack in more GPUs and accelerators, signal integrity at the PCIe/CXL layer becomes the limiting factor that ALAB's Aries retimers, Leo CXL memory controllers, and Scorpio fabric switches are purpose-built to solve. The stock is down 29% over three months with Price Confirmation at 25 and relative strength of -23% versus SPY, putting ALAB firmly in the category of fundamentally strong names whose prices have been sold aggressively with the broader November semiconductor capitulation. Astera expanded its Leo CXL Smart Memory Controller portfolio in September 2026 specifically targeting agentic AI workloads, and management is ramping the Scorpio X-Series scale-up fabric switch \u2014 a product line that evolves ALAB from a component supplier into a complete AI fabric infrastructure provider.",
+   "catalysts_prose": "The ramp of the Scorpio X-Series scale-up fabric switch and near-packaged optics sampling are confirmed upcoming product milestones, with Aries 7, next-generation Leo memory, and optical product lines targeting 2027 introduction (dates unconfirmed for commercial volume). CXL memory expansion has been described by management as transitioning from early evaluation to commercial deployments in data center AI clusters, suggesting a revenue inflection point in the medium term.",
+   "risk_prose": "ALAB's business is heavily concentrated among a small number of hyperscaler customers, meaning a single program cancellation or delayed design win could cause outsized revenue disruption. Competitive pressure is growing from Parade Technologies in PCIe retimers and Montage Technology in CXL memory controllers, particularly with Asian hyperscalers, which could compress both market share and margins as the product categories mature.",
+   "contracts": []
+  },
+  {
+   "rank": 9,
+   "ticker": "CEG",
+   "layer": "Power",
+   "state": "WATCH",
+   "stock_score": 66,
+   "contract_score": null,
+   "velocity_arrow": "\u25b6",
+   "velocity": -0.3,
+   "price": 238.1,
+   "chg_3mo_pct": -14,
+   "sub_scores": {
+    "bottleneck": {
+     "score": 100,
+     "note": "Power: Largest US nuclear fleet, hyperscaler PPAs"
+    },
+    "revisions": {
+     "score": null,
+     "note": "FMP estimates unavailable"
+    },
+    "acceleration": {
+     "score": null,
+     "note": "FMP income statements unavailable"
+    },
+    "catalyst": {
+     "score": null,
+     "note": "no confirmed earnings date"
+    },
+    "expectation_gap": {
+     "score": null,
+     "note": "price target unavailable",
+     "consensus_target": null,
+     "target_upside_pct": null
+    },
+    "valuation": {
+     "score": null,
+     "note": "valuation history unavailable"
+    },
+    "price_confirm": {
+     "score": 14,
+     "note": "<50MA, 50<200, RS vs SPY -9%",
+     "technical": "<50MA, 50<200,",
+     "rs_vs_spy_pct": -9
+    }
+   },
+   "summary_prose": "Constellation Energy scores WATCH at 66 on a perfect 100 Bottleneck score \u2014 the largest nuclear fleet in the United States at approximately 22 GW, with long-term power purchase agreements with both Microsoft and Meta Platforms, makes CEG the premier pure-play nuclear scarcity asset in the AI power trade. Despite those unmatched fundamentals, Price Confirmation is a barely-there 14: the stock is down 14% over three months, below both the 50-day and 200-day moving averages with -9% relative strength versus SPY, hit by the same post-midterm selloff that crushed the entire power sector on fears that a Democrat-controlled Congress would impose tighter data center and energy regulations. The WATCH state correctly captures the collision between maximum fundamental quality and deeply impaired near-term price action.",
+   "catalysts_prose": "CEG's acquisition of Calpine, which added substantial gas generation capacity to its predominantly nuclear fleet, is a recently closed strategic transaction that expands its addressable hyperscaler demand; full integration synergies and any additional hyperscaler PPA announcements building on the Microsoft and Meta relationships would be re-rating events, though no specific dates are confirmed. Constellation's quarterly dividend growth trajectory \u2014 targeted at 10% annual growth \u2014 provides a secondary income catalyst that may attract defensive capital as sentiment recovers.",
+   "risk_prose": "CEG trades at a significant valuation premium to peers \u2014 estimated at 22-49x forward earnings depending on methodology \u2014 meaning any softening in hyperscaler nuclear PPA demand or rate-of-return compression from the Democratic policy environment could trigger multiple contraction on top of already negative price momentum. The narrative that CEG held a monopoly on hyperscaler nuclear demand is explicitly described as eroding as VST and TLN secure their own large-scale contracts, introducing competitive pressure on future PPA pricing.",
+   "contracts": []
+  },
+  {
+   "rank": 10,
+   "ticker": "ASML",
+   "layer": "Equipment",
+   "state": "WATCH",
+   "stock_score": 63,
+   "contract_score": null,
+   "velocity_arrow": "\u25b6",
+   "velocity": 0.1,
+   "price": 1325.82,
+   "chg_3mo_pct": -21.8,
+   "sub_scores": {
+    "bottleneck": {
+     "score": 85,
+     "note": "Equipment: EUV monopoly"
+    },
+    "revisions": {
+     "score": null,
+     "note": "FMP estimates unavailable"
+    },
+    "acceleration": {
+     "score": null,
+     "note": "FMP income statements unavailable"
+    },
+    "catalyst": {
+     "score": null,
+     "note": "no confirmed earnings date"
+    },
+    "expectation_gap": {
+     "score": null,
+     "note": "price target unavailable",
+     "consensus_target": null,
+     "target_upside_pct": null
+    },
+    "valuation": {
+     "score": null,
+     "note": "valuation history unavailable"
+    },
+    "price_confirm": {
+     "score": 29,
+     "note": "<50MA, 50>200, RS vs SPY -17%",
+     "technical": "<50MA, 50>200,",
+     "rs_vs_spy_pct": -17
+    }
+   },
+   "summary_prose": "ASML scores WATCH at 63, the lowest on the board, anchored by an 85 Bottleneck score reflecting its EUV lithography monopoly \u2014 it is the sole manufacturer of the machines required to print the world's most advanced semiconductor patterns, and every AI chip from NVIDIA, AMD, and their peers ultimately depends on TSMC running ASML EUV tools. The Price Confirmation of 29 and -17% relative strength versus SPY, combined with a -22% three-month price move, reflect the market's recognition that ASML's near-term revenue growth is constrained by export controls: approximately 20% of projected 2026 revenue was expected from China, a market now heavily restricted, and the continuing tightening of both Dutch and US export control frameworks creates ongoing top-line headwinds. The WATCH state is appropriate: the monopoly moat is structurally intact but the revenue translation of that moat is being throttled by geopolitics.",
+   "catalysts_prose": "TSMC's announcement of a $22.6 billion Texas facility investment directly implies incremental ASML EUV tool orders as advanced capacity scales outside Taiwan; Wedbush characterized this as a broader positive signal for the semiconductor supply chain (confirmed November 2026). Any de-escalation in US-China semiconductor export control pressure \u2014 or a formal allied coordination framework replacing the current bilateral enforcement approach \u2014 could re-open the Chinese DUV market and reduce the revenue overhang, though no policy resolution is imminent.",
+   "risk_prose": "US Commerce Secretary Howard Lutnick raised formal concerns to ASML senior leadership in mid-2026 about whether an EUV machine may have reached China in breach of export controls; ASML has denied the allegation, but even the investigation creates compliance and licensing risk that could result in further restrictions on ASML's export license at a time when China represented its single largest market in 2025. China's domestic lithography program at SMEE is advancing toward a DUV prototype, and if Beijing achieves a functional EUV alternative by 2027-2028, it structurally erodes ASML's total addressable market over the medium term.",
+   "contracts": []
+  }
+ ],
+ "history": {
+  "2026-11-22": [
+   {
+    "rank": 1,
+    "ticker": "AMD",
+    "state": "LAUNCHPAD",
+    "stock_score": 85,
+    "velocity": -0.1
+   },
+   {
+    "rank": 2,
+    "ticker": "NVDA",
+    "state": "LAUNCHPAD",
+    "stock_score": 83,
+    "velocity": 1.3
+   },
+   {
+    "rank": 3,
+    "ticker": "TSM",
+    "state": "LAUNCHPAD",
+    "stock_score": 68,
+    "velocity": -0.4
+   },
+   {
+    "rank": 4,
+    "ticker": "TLN",
+    "state": "WATCH",
+    "stock_score": 76,
+    "velocity": -0.7
+   },
+   {
+    "rank": 5,
+    "ticker": "ANET",
+    "state": "WATCH",
+    "stock_score": 73,
+    "velocity": -1.6
+   },
+   {
+    "rank": 6,
+    "ticker": "MU",
+    "state": "WATCH",
+    "stock_score": 70,
+    "velocity": 0.1
+   },
+   {
+    "rank": 7,
+    "ticker": "CEG",
+    "state": "WATCH",
+    "stock_score": 68,
+    "velocity": -2
+   },
+   {
+    "rank": 8,
+    "ticker": "VST",
+    "state": "WATCH",
+    "stock_score": 67,
+    "velocity": 0
+   },
+   {
+    "rank": 9,
+    "ticker": "ALAB",
+    "state": "WATCH",
+    "stock_score": 67,
+    "velocity": 0.1
+   },
+   {
+    "rank": 10,
+    "ticker": "ASML",
+    "state": "WATCH",
+    "stock_score": 62,
+    "velocity": 0.2
+   }
+  ],
+  "2026-11-08": [
+   {
+    "rank": 1,
+    "ticker": "AMD",
+    "state": "LAUNCHPAD",
+    "stock_score": 84,
+    "velocity": 2.1
+   },
+   {
+    "rank": 2,
+    "ticker": "NVDA",
+    "state": "LAUNCHPAD",
+    "stock_score": 81,
+    "velocity": -0.6
+   },
+   {
+    "rank": 3,
+    "ticker": "TSM",
+    "state": "LAUNCHPAD",
+    "stock_score": 71,
+    "velocity": -0.4
+   },
+   {
+    "rank": 4,
+    "ticker": "TLN",
+    "state": "WATCH",
+    "stock_score": 79,
+    "velocity": 0.2
+   },
+   {
+    "rank": 5,
+    "ticker": "MU",
+    "state": "WATCH",
+    "stock_score": 72,
+    "velocity": -1.6
+   },
+   {
+    "rank": 6,
+    "ticker": "ANET",
+    "state": "WATCH",
+    "stock_score": 71,
+    "velocity": 0.4
+   },
+   {
+    "rank": 7,
+    "ticker": "CEG",
+    "state": "WATCH",
+    "stock_score": 69,
+    "velocity": -0.1
+   },
+   {
+    "rank": 8,
+    "ticker": "ALAB",
+    "state": "WATCH",
+    "stock_score": 67,
+    "velocity": 0
+   },
+   {
+    "rank": 9,
+    "ticker": "VST",
+    "state": "WATCH",
+    "stock_score": 66,
+    "velocity": 0.1
+   },
+   {
+    "rank": 10,
+    "ticker": "ASML",
+    "state": "WATCH",
+    "stock_score": 65,
+    "velocity": -0.5
+   }
+  ],
+  "note": "Parsed from the Nov 22 and Nov 8 Scout emails for context. The Nov 15 and Nov 1 editions were not opened."
+ }
+}
