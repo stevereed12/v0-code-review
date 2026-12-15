@@ -1,3 +1,4 @@
+import { MetricsNav } from "@/components/metrics/metrics-nav"
 import { ResearchView } from "@/components/research-edition"
 import { getResearchEdition } from "@/lib/morning-edition-data"
 import type { Metadata } from "next"
@@ -45,6 +46,7 @@ export default async function RocketBoardMemberPage({ searchParams }: {
     <nav className="flex flex-wrap justify-between gap-3 text-sm">
       <Link href={date ? `/dashboard/morning-edition?date=${date}` : "/dashboard/morning-edition"} className="text-foreground/75 hover:text-primary">← The Daily</Link>
       <Link href={date ? `/dashboard/asymmetry?date=${date}` : "/dashboard/asymmetry"} className="text-foreground/75 hover:text-primary">Asymmetry Index ↗</Link>
+      <MetricsNav />
     </nav>
     <header className="space-y-3 border-b border-border pb-5">
       <p className="font-mono text-xs uppercase tracking-widest text-primary">WHITE80 PRO · PREMARKET DESK</p>

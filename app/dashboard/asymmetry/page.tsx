@@ -1,3 +1,4 @@
+import { MetricsNav } from "@/components/metrics/metrics-nav"
 import { ResearchView } from "@/components/research-edition"
 import { getResearchEdition } from "@/lib/morning-edition-data"
 import type { Metadata } from "next"
@@ -27,6 +28,7 @@ export default async function AsymmetryPage({ searchParams }: { searchParams: Pr
     <nav className="flex flex-wrap gap-4 text-sm text-foreground/75">
       <Link href={date ? `/dashboard/morning-edition?date=${date}` : "/dashboard/morning-edition"}>← The Daily</Link>
       <Link href={date ? `/dashboard/rocket-board?date=${date}` : "/dashboard/rocket-board"}>Rocket Board ↗</Link>
+      <MetricsNav />
       {date && <Link href="/dashboard/asymmetry">Latest edition</Link>}
     </nav>
     <header className="space-y-3 border-b border-border pb-6">

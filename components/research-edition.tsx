@@ -1,5 +1,6 @@
 import {DATA_UNAVAILABLE,emptySignalsNote,isDataUnavailable,isPricingUnavailable,marketSessionLabel,targetProviderLabel,type ResearchEdition,type TickerResearch} from "@/lib/research-edition"
 import {formatPercentMove,moveInkVar,readMove,verdictBorderVar,type MoveDirection} from "@/lib/move-readout"
+import { MetricsNav } from "@/components/metrics/metrics-nav"
 import Link from "next/link"
 import type {CSSProperties} from "react"
 import ScenarioCalculator from "@/components/asymmetry/scenario-calculator"
@@ -94,7 +95,7 @@ export function ResearchView({edition,mode}:{edition:ResearchEdition|null;mode:M
  </li>)}</ul>
  return <main className="mx-auto max-w-5xl space-y-6 px-4 py-10 sm:px-8">
  <header className="border-b border-border pb-5"><p className="font-mono text-xs text-primary">WHITE80 PRO / PUBLIC-SOURCE RESEARCH</p><h1 className="mt-3 text-4xl font-semibold sm:text-6xl">{mode==="daily"?"The Daily":mode==="rocket"?"Rocket Board":"Asymmetry Index"}</h1><p className="mt-2 text-sm text-foreground/70">{date?"Saved edition · "+date+" · Research captured "+captured:"No public-source edition available."}</p></header>
- <nav className="flex flex-wrap gap-4 text-sm">{[["morning-edition","The Daily"],["rocket-board","Rocket Board"],["asymmetry","Asymmetry Index"]].map(([path,label])=><Link key={path} className="text-primary underline" href={`/dashboard/${path}${date?"?date="+date:""}`}>{label}</Link>)}</nav>
+ <nav className="flex flex-wrap gap-4 text-sm">{[["morning-edition","The Daily"],["rocket-board","Rocket Board"],["asymmetry","Asymmetry Index"]].map(([path,label])=><Link key={path} className="text-primary underline" href={`/dashboard/${path}${date?"?date="+date:""}`}>{label}</Link>)}<MetricsNav /></nav>
  {mode==="daily"&&!!tape?.length&&<section className="space-y-3">
    <h2 className="text-2xl font-semibold">Premarket Pricing · Reported</h2>
    <p className="text-sm text-foreground/70">Figures cited in time-stamped coverage. These are reported snapshots, not direct exchange quotes.</p>
