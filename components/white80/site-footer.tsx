@@ -14,6 +14,7 @@ const PRODUCT_LINKS = [
 const COMPANY_LINKS = [
   { href: X_PROFILE, label: "X / @"+X_HANDLE },
   { href: "/contact", label: "Contact" },
+  { href: "/disclaimer", label: "Disclaimer" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
 ]
@@ -75,7 +76,11 @@ export function SiteFooter() {
           White 80 is for informational purposes only and is not financial advice. Nothing published by White 80
           is a recommendation to buy, sell, or hold any security. Content is not personalized to your financial
           situation. Trading and investing involve risk, including the loss of principal. Past performance does
-          not guarantee future results.
+          not guarantee future results.{" "}
+          <Link href="/disclaimer" className="underline decoration-[#6e6a5e] underline-offset-2 hover:text-[#c8ff00]">
+            Read the full disclaimer
+          </Link>
+          .
         </p>
 
         {postalAddress ? (

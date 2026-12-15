@@ -88,6 +88,13 @@ export const faqMetadata = pageMetadata({
   path: "/faq",
 })
 
+export const disclaimerMetadata = pageMetadata({
+  title: "Disclaimer | White 80",
+  description:
+    "White 80 is a general financial newsletter for education and information. It is not personalized investment advice.",
+  path: "/disclaimer",
+})
+
 export const changelogMetadata = pageMetadata({
   title: "Changelog | White 80",
   description: "New features, improvements, and fixes shipped to the White 80 daily brief and member desk.",
