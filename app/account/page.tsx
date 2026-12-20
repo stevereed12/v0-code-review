@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { ChevronRight, CircleHelp, ShieldCheck, UserRound } from "lucide-react"
+import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 import { getSubscriberForUser, type Subscriber } from "@/lib/newsletter-subscribers"
 import { MemberShell } from "@/components/account/member-navigation"
@@ -37,6 +38,21 @@ export default async function AccountPage() {
     unavailable = true
   }
 
+  // A legacy profile may still have research access after a separately billed
+  // trial ends. Check the same profile flag as the research pages, without
+  // granting access, changing a plan or inferring that email delivery is on.
+  let profileAccess = false
+  if (!unavailable && (!subscriber || subscriber.status === "canceled" || subscriber.status === "incomplete_expired")) {
+    try {
+      const { data, error } = await createAdminClient().from("profiles")
+        .select("subscription_status").eq("id", user.id).maybeSingle()
+      if (error) throw error
+      profileAccess = data?.subscription_status === "active" || data?.subscription_status === "trialing"
+    } catch {
+      if (!subscriber) unavailable = true
+    }
+  }
+
   return (
     <MemberShell>
       <main className="mx-auto w-full max-w-6xl px-4 py-8 text-foreground [--muted-foreground:#b3b3a9] [overflow-wrap:anywhere] sm:px-8 sm:py-12 xl:px-16 xl:py-16">
@@ -47,10 +63,10 @@ export default async function AccountPage() {
           <section aria-label="Membership" className="relative isolate overflow-hidden rounded-2xl border border-[#34382c] bg-[#161712] px-5 py-6 sm:p-8 xl:p-10">
             <AccountArt />
             <div className="relative z-10">
-              {subscriber ? <Membership subscriber={subscriber} /> : <MissingPlan unavailable={unavailable} />}
+              {subscriber ? <Membership subscriber={subscriber} profileAccess={profileAccess} /> : profileAccess ? <ResearchAccess /> : <MissingPlan unavailable={unavailable} />}
             </div>
           </section>
-          <DeliverySettings membershipStatus={subscriber?.status} />
+          <DeliverySettings membershipStatus={subscriber?.status} profileAccess={profileAccess} />
           <AccountDetails email={user.email} enrolled={dateLabel(subscriber?.enrolled_at ?? null)} />
         </div>
       </main>
@@ -81,8 +97,25 @@ function MissingPlan({ unavailable }: { unavailable: boolean }) {
   )
 }
 
-function Membership({ subscriber: s }: { subscriber: Subscriber }) {
+function ResearchAccess({ ended = false }: { ended?: boolean }) {
+  return (
+    <>
+      <p className="font-mono text-xs uppercase tracking-widest text-primary">Research access active</p>
+      <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">The Daily</h2>
+      <p className="mt-2 max-w-md leading-relaxed text-[#cacbc0]">
+        {ended ? "Your subscription ended. No upcoming renewals. Your profile still gives you access to member research." : "You can read member research through your profile. No recurring plan is linked to this account."}
+      </p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link href="/dashboard/morning-edition" className={primary}>Read The Daily</Link>
+        <Link href="/dashboard/archive" className={secondary}>Browse archive</Link>
+      </div>
+    </>
+  )
+}
+
+function Membership({ subscriber: s, profileAccess }: { subscriber: Subscriber; profileAccess: boolean }) {
   const ended = s.status === "canceled" || s.status === "incomplete_expired"
+  if (ended && profileAccess) return <ResearchAccess ended />
   const trial = s.status === "trialing"
   const scheduled = !ended && s.cancel_at_period_end
   const due = s.status === "past_due" || s.status === "unpaid"
