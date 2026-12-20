@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { SiteHeader } from "@/components/newsletter/site-header"
+import { SampleBriefStickyCta } from "@/components/newsletter/sample-brief-sticky-cta"
 import { SiteFooter } from "@/components/white80/site-footer"
 import { SAMPLE_BRIEF_PATH } from "@/lib/growth"
 import { DELIVERY, NEWSLETTER } from "@/lib/newsletter"
@@ -36,9 +37,9 @@ const action =
 const secondary =
   "inline-flex min-h-12 w-full items-center justify-center rounded-full border border-border bg-card px-5 py-3 text-center text-sm font-semibold sm:w-auto"
 
-function TrialCta({ className = action }: { className?: string }) {
+function TrialCta({ className = action, id }: { className?: string; id?: string }) {
   return (
-    <a className={className} href="/#signup" data-placement="sample-brief">
+    <a id={id} className={className} href="/#signup" data-placement="sample-brief">
       {trialCta}
     </a>
   )
@@ -79,7 +80,7 @@ function Disclaimer({ compact = false }: { compact?: boolean }) {
 
 export default function SampleBriefPage() {
   return (
-    <div className="landing min-h-screen overflow-x-clip bg-background pb-24 text-foreground sm:pb-0">
+    <div className="landing min-h-screen overflow-x-clip bg-background text-foreground">
       <SiteHeader />
       <main className="mx-auto w-full max-w-3xl px-4 pb-28 pt-6 sm:px-6 sm:pb-20 sm:pt-10">
         <header className="space-y-4 border-b border-border pb-6">
@@ -96,7 +97,7 @@ export default function SampleBriefPage() {
             {" · "}Archived sample · {SAMPLE_BRIEF.capturedLabel} · Not live quotes
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <TrialCta />
+            <TrialCta id="sample-brief-hero-cta" />
             <a className={secondary} href="#brief">
               Jump to the brief
             </a>
@@ -259,12 +260,11 @@ export default function SampleBriefPage() {
         </div>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:hidden">
-        <TrialCta className={`${action} w-full`} />
-        <p className="mt-1.5 text-center text-[11px] leading-snug text-muted-foreground">{priceLine}</p>
-      </div>
+      <SampleBriefStickyCta href="/#signup" label={trialCta} priceLine={priceLine} />
 
-      <SiteFooter />
+      <div className="bg-[#0a0a0a] pb-32 sm:pb-0">
+        <SiteFooter />
+      </div>
     </div>
   )
 }

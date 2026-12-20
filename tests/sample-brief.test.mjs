@@ -28,5 +28,6 @@ test("sample brief CTAs use the live trial, price, signup route, and visible dis
   assert.match(page, /href="\/terms"/)
   assert.match(page, /href="\/privacy"/)
   assert.match(page, /href="#brief"/)
+  assert.match(page, /SampleBriefStickyCta/)
   assert.doesNotMatch(page, /guaranteed|get rich|risk[- ]free|sure thing/i)
 })
