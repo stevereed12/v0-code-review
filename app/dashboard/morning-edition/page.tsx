@@ -1,3 +1,4 @@
+import { MetricsNav } from "@/components/metrics/metrics-nav"
 import { ResearchView } from "@/components/research-edition"
 import { getResearchEdition } from "@/lib/morning-edition-data"
 import type { Metadata } from "next"
@@ -47,6 +48,7 @@ export default async function MorningEditionPage({
       <Link href={date ? `/dashboard/asymmetry?date=${date}` : "/dashboard/asymmetry"} className="block rounded-xl border border-border bg-card p-5 hover:border-primary/50">
         <h2 className="text-xl font-semibold">Asymmetry Index →</h2><p className="mt-1 text-sm text-foreground/70">Explore risk versus reward, scenario assumptions and the interactive scenario lab.</p>
       </Link>
+      <MetricsNav variant="cards" />
       </nav>
       {!edition ? (
         <p className="rounded-xl border border-border p-5 text-muted-foreground">

@@ -1,4 +1,5 @@
 import { White80Dashboard } from "@/components/white80/dashboard"
+import { metricsEnabled } from "@/lib/metrics-view"
 import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 
@@ -52,6 +53,7 @@ export default async function DashboardPage() {
       polygonKey={profile?.polygon_api_key}
       anthropicKey={profile?.anthropic_api_key}
       serverHasAnthropicKey={serverHasAnthropicKey}
+      metricsEnabled={metricsEnabled()}
     />
   )
 }

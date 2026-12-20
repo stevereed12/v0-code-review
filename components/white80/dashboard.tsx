@@ -48,6 +48,7 @@ interface DashboardProps {
   polygonKey?: string | null
   anthropicKey?: string | null
   serverHasAnthropicKey?: boolean
+  metricsEnabled?: boolean
 }
 
 export function White80Dashboard({ 
@@ -57,6 +58,7 @@ export function White80Dashboard({
   polygonKey,
   anthropicKey,
   serverHasAnthropicKey = false,
+  metricsEnabled = false,
 }: DashboardProps) {
   // Core state
   const [watchlist, setWatchlist] = useState<string[]>(SEED_WATCHLIST)
@@ -637,6 +639,12 @@ export function White80Dashboard({
               <div className="font-mono text-[9px] tracking-[2.5px] text-[#6e6a5e] mt-1">
                 INTELLIGENCE IS THE POSITION - v1.0
               </div>
+              {metricsEnabled && (
+                <nav aria-label="Subscriber metrics" className="mt-2 flex flex-wrap gap-3">
+                  <a href="/dashboard/peg-board" className="font-mono text-[10px] text-[#c8ff00] hover:underline">PEG BOARD</a>
+                  <a href="/dashboard/rocket-scout" className="font-mono text-[10px] text-[#c8ff00] hover:underline">ROCKET SCOUT</a>
+                </nav>
+              )}
             </div>
             <div className="text-right">
               <div className="font-mono text-[10px] text-[#6e6a5e]">
