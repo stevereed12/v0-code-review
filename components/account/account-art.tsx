@@ -15,8 +15,8 @@ const rows = Array.from({ length: 36 }, (_, i) => {
 
 export function AccountArt() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-[54%] overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_70%)]">
-      <svg viewBox="0 0 600 285" preserveAspectRatio="none" fill="none" className="absolute -right-[25%] top-0 h-[62%] w-full text-[#c8ff00]/55 sm:-right-[10%] sm:h-full lg:text-[#c8ff00]/75 xl:right-0">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-[54%] overflow-hidden opacity-60 [mask-image:linear-gradient(to_right,transparent,#000_70%)] sm:opacity-25 md:opacity-40 xl:opacity-100">
+      <svg viewBox="0 0 600 285" preserveAspectRatio="none" fill="none" className="absolute -right-[20%] top-0 h-24 w-full text-[#c8ff00]/55 [mask-image:linear-gradient(to_bottom,#000_45%,transparent)] sm:-right-[10%] sm:h-full sm:[mask-image:none] lg:text-[#c8ff00]/75 xl:right-0">
         <defs>
           <pattern id="account-grid" width="26" height="26" patternUnits="userSpaceOnUse">
             <path d="M26 0H0V26" stroke="#cad398" strokeOpacity=".1" />
