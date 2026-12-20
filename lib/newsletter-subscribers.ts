@@ -139,8 +139,15 @@ async function getProMembershipForUser(
       subscription = list.data[0] ?? null
     }
   } catch (error) {
+    // A legacy profile can reference a deleted Stripe customer alongside a valid
+    // newsletter record. Only ignore a missing customer from the list request.
+    // A missing subscription, a timeout or an auth error is still a lookup failure.
+    const stripeError = error as { code?: string; param?: string } | null
+    if (!profile.subscription_id && stripeError?.code === "resource_missing" && stripeError.param === "customer") {
+      return null
+    }
     if (throwOnError) throw error
-    console.error("Pro membership lookup failed:", error)
+    console.error("Pro membership lookup failed")
   }
   if (!subscription) return null
 
