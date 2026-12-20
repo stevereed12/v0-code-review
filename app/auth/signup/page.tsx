@@ -81,7 +81,7 @@ function SignUpForm() {
                 </svg>
               </div>
               <h2 className="font-mono text-lg text-white mb-2">Check Your Email</h2>
-              <p className="text-[#6e6a5e] font-mono text-sm">
+              <p className="text-[#b2afa5] font-mono text-sm">
                 We sent a confirmation link to <span className="text-[#c8ff00]">{email}</span>. 
                 Click the link to activate your account.
               </p>
@@ -112,7 +112,7 @@ function SignUpForm() {
 
           <form onSubmit={handleSignUp} className="space-y-4">
             <div>
-              <label className="block font-mono text-[10px] tracking-wider text-[#6e6a5e] mb-2">
+              <label className="block font-mono text-xs tracking-wider text-[#b2afa5] mb-2">
                 EMAIL
               </label>
               <input
@@ -126,7 +126,7 @@ function SignUpForm() {
             </div>
 
             <div>
-              <label className="block font-mono text-[10px] tracking-wider text-[#6e6a5e] mb-2">
+              <label className="block font-mono text-xs tracking-wider text-[#b2afa5] mb-2">
                 PASSWORD
               </label>
               <input
@@ -140,7 +140,7 @@ function SignUpForm() {
             </div>
 
             <div>
-              <label className="block font-mono text-[10px] tracking-wider text-[#6e6a5e] mb-2">
+              <label className="block font-mono text-xs tracking-wider text-[#b2afa5] mb-2">
                 CONFIRM PASSWORD
               </label>
               <input
@@ -169,7 +169,7 @@ function SignUpForm() {
           </form>
 
           <div className="mt-6 pt-6 border-t border-[#262620] text-center">
-            <p className="text-[#6e6a5e] font-mono text-xs">
+            <p className="text-[#b2afa5] font-mono text-xs">
               Already have an account?{" "}
               <Link href="/auth/login" className="text-[#c8ff00] hover:underline">
                 Sign in

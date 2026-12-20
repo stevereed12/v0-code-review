@@ -44,7 +44,7 @@ function ForgotPasswordContent() {
         <div className="w-full max-w-md">
           <div className="bg-[#141411] border border-[#262620] p-6">
             <h1 className="font-display text-4xl text-[#f4f0e6] mb-2">RESET PASSWORD</h1>
-            <p className="font-mono text-xs text-[#6e6a5e] mb-6 leading-relaxed">
+            <p className="font-mono text-xs text-[#b2afa5] mb-6 leading-relaxed">
               Enter your email and we&apos;ll send you a link to reset your password.
             </p>
 
@@ -58,7 +58,7 @@ function ForgotPasswordContent() {
             ) : (
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                 <div>
-                  <label htmlFor="email" className="block font-mono text-[10px] tracking-wider text-[#6e6a5e] mb-2">
+                  <label htmlFor="email" className="block font-mono text-xs tracking-wider text-[#b2afa5] mb-2">
                     EMAIL
                   </label>
                   <input
@@ -89,7 +89,7 @@ function ForgotPasswordContent() {
             )}
 
             <div className="mt-6 pt-6 border-t border-[#262620] text-center">
-              <p className="text-[#6e6a5e] font-mono text-xs">
+              <p className="text-[#b2afa5] font-mono text-xs">
                 Remembered it?{" "}
                 <Link href="/auth/login" className="text-[#c8ff00] hover:underline">
                   Sign in

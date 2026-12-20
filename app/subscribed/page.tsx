@@ -45,7 +45,7 @@ export default async function SubscribedPage({
         </p>
         <div className="flex flex-wrap gap-3">
           <Link
-            href="/auth/login?next=/dashboard"
+            href="/account"
             className="rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90"
           >
             Sign in
@@ -80,10 +80,10 @@ export default async function SubscribedPage({
           membership.
         </p>
         <Link
-          href="/auth/login?next=/account"
+          href="/account"
           className="rounded-full bg-primary px-5 py-3 text-center text-sm font-semibold text-primary-foreground hover:opacity-90"
         >
-          Open my research desk
+          Open my account
         </Link>
       </Shell>
     )

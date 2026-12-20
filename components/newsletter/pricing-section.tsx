@@ -4,6 +4,7 @@ const INCLUDED = [
   "The Daily — source-linked research each trading day",
   "Rocket Board — qualitative issuer cases",
   "Asymmetry scenario lab and risk framework",
+  "Searchable archive, saved briefs and personal watchlist",
   "Member dashboard and email delivery",
 ]
 

@@ -117,12 +117,16 @@ export async function getPaidNewsletterCheckout(sessionId: string | undefined | 
 
 // Pro members live in `profiles` (Stripe customer + subscription id), not `newsletter_subscribers`.
 // Build a Subscriber view from the live Stripe subscription so /account can show, cancel and manage it.
-async function getProMembershipForUser(user: { id: string; email?: string | null }): Promise<Subscriber | null> {
-  const { data: profile } = await createAdminClient()
+async function getProMembershipForUser(
+  user: { id: string; email?: string | null },
+  throwOnError: boolean,
+): Promise<Subscriber | null> {
+  const { data: profile, error: profileError } = await createAdminClient()
     .from("profiles")
     .select("stripe_customer_id, subscription_id, subscription_status, created_at")
     .eq("id", user.id)
     .maybeSingle()
+  if (throwOnError && profileError) throw profileError
   if (!profile?.stripe_customer_id) return null
 
   let subscription: Stripe.Subscription | null = null
@@ -135,6 +139,7 @@ async function getProMembershipForUser(user: { id: string; email?: string | null
       subscription = list.data[0] ?? null
     }
   } catch (error) {
+    if (throwOnError) throw error
     console.error("Pro membership lookup failed:", error)
   }
   if (!subscription) return null
@@ -166,14 +171,20 @@ async function getProMembershipForUser(user: { id: string; email?: string | null
 
 const isLive = (s: Subscriber | null) => !!s && s.status !== "canceled"
 
-export async function getSubscriberForUser(user: { id: string; email?: string | null }): Promise<Subscriber | null> {
+// The account page must distinguish a failed lookup from a confirmed absence of membership.
+// Existing callers keep their previous fallback behavior.
+export async function getSubscriberForUser(
+  user: { id: string; email?: string | null },
+  { throwOnError = false }: { throwOnError?: boolean } = {},
+): Promise<Subscriber | null> {
   const admin = createAdminClient()
 
-  const { data: linked } = await admin
+  const { data: linked, error: linkedError } = await admin
     .from("newsletter_subscribers")
     .select(SUBSCRIBER_COLUMNS)
     .eq("user_id", user.id)
     .maybeSingle()
+  if (throwOnError && linkedError) throw linkedError
   let newsletter = (linked as Subscriber | null) ?? null
   // Rows can go stale (cancellations made in Stripe before the webhook synced them): confirm with Stripe.
   if (isLive(newsletter) && newsletter?.stripe_subscription_id) {
@@ -181,13 +192,14 @@ export async function getSubscriberForUser(user: { id: string; email?: string | 
       const live = await getStripe().subscriptions.retrieve(newsletter.stripe_subscription_id)
       newsletter = await upsertSubscriberFromStripe(live, newsletter.email)
     } catch (error) {
+      if (throwOnError) throw error
       console.error("Newsletter subscription refresh failed:", error)
     }
   }
   if (isLive(newsletter)) return newsletter
 
   // Pro membership (profiles) takes precedence over an ended newsletter row.
-  const pro = await getProMembershipForUser(user)
+  const pro = await getProMembershipForUser(user, throwOnError)
   if (isLive(pro)) return pro
   if (newsletter) return newsletter
   if (pro) return pro
@@ -195,12 +207,13 @@ export async function getSubscriberForUser(user: { id: string; email?: string | 
   if (!user.email) return null
 
   // Link a paid subscription that was recorded before this account existed (same verified email).
-  const { data: unlinked } = await admin
+  const { data: unlinked, error: unlinkedError } = await admin
     .from("newsletter_subscribers")
     .update({ user_id: user.id, updated_at: new Date().toISOString() })
     .eq("email", user.email.toLowerCase())
     .is("user_id", null)
     .select(SUBSCRIBER_COLUMNS)
     .maybeSingle()
+  if (throwOnError && unlinkedError) throw unlinkedError
   return (unlinked as Subscriber | null) ?? null
 }

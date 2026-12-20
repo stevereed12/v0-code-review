@@ -59,7 +59,18 @@ export async function updateSession(request: NextRequest) {
   if (isProtectedPath && !user) {
     const url = request.nextUrl.clone()
     url.pathname = '/auth/login'
-    url.search = `?next=${encodeURIComponent(request.nextUrl.pathname)}`
+    // Keep edition and archive links useful across sign-in without forwarding unrelated query data.
+    const next = new URL(request.nextUrl.pathname, request.nextUrl.origin)
+    const params = request.nextUrl.searchParams
+    const date = params.get('date')
+    if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) next.searchParams.set('date', date)
+    if (next.pathname === '/dashboard/archive') {
+      if (params.get('saved') === '1') next.searchParams.set('saved', '1')
+      const q = params.get('q')?.trim()
+      if (q) next.searchParams.set('q', q.slice(0, 120))
+    }
+    url.search = ''
+    url.searchParams.set('next', next.pathname + next.search)
     return NextResponse.redirect(url)
   }
 
@@ -68,7 +79,7 @@ export async function updateSession(request: NextRequest) {
   // Only redirect from signup/callback if already logged in
   if (request.nextUrl.pathname === '/auth/signup' && user && !request.nextUrl.pathname.includes('/callback')) {
     const url = request.nextUrl.clone()
-    url.pathname = '/dashboard'
+    url.pathname = '/account'
     return NextResponse.redirect(url)
   }
 

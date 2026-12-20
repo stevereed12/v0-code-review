@@ -10,7 +10,7 @@ export default function TermsPage() {
         <h1 className="font-display text-5xl text-[#f4f0e6] mb-8">Terms of Service</h1>
         
         <div className="prose prose-invert prose-sm max-w-none space-y-6 text-[#f4f0e6]">
-          <p className="text-[#6e6a5e]">Last updated: January 2025</p>
+          <p className="text-[#b2afa5]">Updated December 20, 2026</p>
 
           <section>
             <h2 className="font-display text-2xl tracking-wide text-[#f4f0e6] mt-8 mb-4">1. Acceptance of Terms</h2>
@@ -23,9 +23,9 @@ export default function TermsPage() {
           <section>
             <h2 className="font-display text-2xl tracking-wide text-[#f4f0e6] mt-8 mb-4">2. Description of Service</h2>
             <p>
-              White 80 provides AI-powered trading analysis tools, including market scanning, 
-              signal generation, and portfolio tracking. Our service is designed to assist 
-              with trading research and analysis.
+              White 80 Pro is a market research publication. Membership includes The Daily on trading
+              days, a research archive, company research and tools for exploring scenarios. We use
+              automated data processing and AI to help prepare the research.
             </p>
           </section>
 
@@ -43,24 +43,23 @@ export default function TermsPage() {
           <section>
             <h2 className="font-display text-2xl tracking-wide text-[#f4f0e6] mt-8 mb-4">4. User Accounts</h2>
             <p>
-              You are responsible for maintaining the confidentiality of your account credentials 
-              and API keys. You agree to notify us immediately of any unauthorized use of your account.
+              You are responsible for maintaining the confidentiality of your account credentials. You agree to notify us immediately of any unauthorized use of your account.
             </p>
           </section>
 
           <section>
-            <h2 className="font-display text-2xl tracking-wide text-[#f4f0e6] mt-8 mb-4">5. API Keys</h2>
+            <h2 className="font-display text-2xl tracking-wide text-[#f4f0e6] mt-8 mb-4">5. Research Sources</h2>
             <p>
-              You must provide your own API keys for Polygon.io and Anthropic. You are responsible 
-              for any charges incurred through your use of these third-party services. We are not 
-              responsible for issues arising from third-party service outages or changes.
+              White 80 provides the research. You do not need a separate data subscription.
+              Research reflects the information available at publication. We are not responsible for
+              issues arising from third-party service outages or changes.
             </p>
           </section>
 
           <section>
             <h2 className="font-display text-2xl tracking-wide text-[#f4f0e6] mt-8 mb-4">6. Subscription and Billing</h2>
             <p>
-              Subscriptions are billed monthly. You may cancel at any time, and your access will 
+              Subscriptions are billed monthly. You may cancel at any time in <a href="/account" className="text-primary underline">My account</a>, and your access will 
               continue until the end of your current billing period. Refunds are available within 
               7 days of your first paid subscription.
             </p>
@@ -69,7 +68,7 @@ export default function TermsPage() {
           <section>
             <h2 className="font-display text-2xl tracking-wide text-[#f4f0e6] mt-8 mb-4">7. Acceptable Use</h2>
             <p>You agree not to:</p>
-            <ul className="list-disc pl-6 space-y-2 text-[#6e6a5e]">
+            <ul className="list-disc pl-6 space-y-2 text-[#b2afa5]">
               <li>Use the service for any illegal purpose</li>
               <li>Attempt to reverse engineer or copy our software</li>
               <li>Share your account with others</li>

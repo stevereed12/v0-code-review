@@ -20,12 +20,12 @@ export function SignupSection() {
 
   return (
     <section id="signup" className="scroll-mt-20 px-4 pb-16 md:pb-24">
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-7 rounded-3xl bg-primary px-6 py-14 text-center md:py-20">
+      <div className="mx-auto flex max-w-6xl flex-col items-center gap-7 rounded-3xl bg-[#1c1e17] border border-[#3b402e] px-6 py-14 text-center md:py-20">
         <div className="flex max-w-xl flex-col gap-3">
-          <h2 className="text-3xl font-semibold tracking-tight text-primary-foreground text-balance md:text-4xl">
+          <h2 className="text-3xl font-semibold tracking-tight text-foreground text-balance md:text-4xl">
             Walk into the open with the read.
           </h2>
-          <p className="leading-relaxed text-primary-foreground/70 text-pretty">
+          <p className="leading-relaxed text-foreground/70 text-pretty">
             Enter your email to start your free trial. You&apos;ll add a card on the next screen, and nothing is
             charged for 7 days.
           </p>
@@ -45,12 +45,12 @@ export function SignupSection() {
             placeholder="you@example.com"
             aria-invalid={state.status === "error"}
             aria-describedby="signup-status"
-            className="flex-1 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-5 py-3.5 text-sm text-primary-foreground placeholder:text-primary-foreground/50 focus:border-accent focus:outline-none"
+            className="min-w-0 flex-1 rounded-lg border border-foreground/30 bg-background px-5 py-3.5 text-base text-foreground placeholder:text-foreground/65 focus:border-accent focus:outline-none"
           />
           <button
             type="submit"
             disabled={pending}
-            className="rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="rounded-lg bg-accent px-7 py-3.5 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
           >
             {pending ? "Starting..." : "Start free trial"}
           </button>
@@ -69,7 +69,7 @@ export function SignupSection() {
             </a>
           )}
           {state.status === "idle" && (
-            <p className="text-primary-foreground/60">
+            <p className="text-foreground/80">
               Secure checkout by Stripe. $49/month after the trial. Cancel anytime.
             </p>
           )}

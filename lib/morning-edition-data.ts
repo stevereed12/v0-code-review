@@ -6,20 +6,28 @@ import { morningEditionSchema, type MorningEdition } from "@/lib/morning-edition
 
 const active = (status: string | null | undefined) => status === "active" || status === "trialing"
 
-export async function requireMorningMembership(next: "/dashboard/morning-edition" | "/dashboard/rocket-board" | "/dashboard/asymmetry") {
+type MemberDestination =
+  | "/dashboard/morning-edition" | "/dashboard/rocket-board" | "/dashboard/asymmetry"
+  | "/dashboard/archive" | "/dashboard/archive?saved=1" | "/dashboard/watchlist"
+
+export async function requireMorningMembership(next: MemberDestination) {
+  return (await requireMorningMember(next)).admin
+}
+
+export async function requireMorningMember(next: MemberDestination) {
   const auth = await createClient()
   const { data: { user }, error } = await auth.auth.getUser()
   if (error || !user) redirect(`/auth/login?next=${encodeURIComponent(next)}`)
   const admin = createAdminClient()
   const profile = await admin.from("profiles").select("subscription_status").eq("id", user.id).maybeSingle()
-  if (active(profile.data?.subscription_status)) return admin
+  if (active(profile.data?.subscription_status)) return { admin, userId: user.id }
   const linked = await admin.from("newsletter_subscribers").select("status")
     .eq("user_id", user.id).in("status", ["active", "trialing"]).limit(1).maybeSingle()
-  if (active(linked.data?.status)) return admin
+  if (active(linked.data?.status)) return { admin, userId: user.id }
   if (user.email_confirmed_at && user.email) {
     const unlinked = await admin.from("newsletter_subscribers").select("status").eq("email", user.email.trim().toLowerCase())
       .is("user_id", null).in("status", ["active", "trialing"]).limit(1).maybeSingle()
-    if (active(unlinked.data?.status)) return admin
+    if (active(unlinked.data?.status)) return { admin, userId: user.id }
   }
   redirect("/account")
 }

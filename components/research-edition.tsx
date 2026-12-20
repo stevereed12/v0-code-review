@@ -63,7 +63,7 @@ function TickerFields({symbol,row}:{symbol:string;row?:TickerResearch}){
   </dl>
 }
 
-export function ResearchView({edition,mode}:{edition:ResearchEdition|null;mode:Mode}){
+export function ResearchView({edition,mode,bookmark}:{edition:ResearchEdition|null;mode:Mode;bookmark?:React.ReactNode}){
  const data=edition?.research;const date=edition?.sessionDate
  const captured=edition?new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(edition.capturedAt)):null
  const brief=data?.brief
@@ -93,8 +93,13 @@ export function ResearchView({edition,mode}:{edition:ResearchEdition|null;mode:M
    <strong>{r.label} · {r.unit==="pct-move"?<span style={{color:moveInkVar(readMove(r.value).direction)}}>{r.approximate?"About ":""}{formatPercentMove(r.value)}</span>:tapeVal(r)}</strong><div className="flex flex-wrap gap-3 text-xs">{r.evidence.map(e=><a key={e.url} href={e.url} target="_blank" rel="noopener noreferrer" className="underline">{e.publisher} · {e.timeKind==="observation"?"as of":"reported"} {historical?<time dateTime={e.reportedAt}>{observationDate(e.reportedAt)}</time>:priceTime(e.reportedAt)}</a>)}</div>
  </li>)}</ul>
  return <main className="mx-auto max-w-5xl space-y-6 px-4 py-10 sm:px-8">
- <header className="border-b border-border pb-5"><p className="font-mono text-xs text-primary">WHITE80 PRO / PUBLIC-SOURCE RESEARCH</p><h1 className="mt-3 text-4xl font-semibold sm:text-6xl">{mode==="daily"?"The Daily":mode==="rocket"?"Rocket Board":"Asymmetry Index"}</h1><p className="mt-2 text-sm text-foreground/70">{date?"Saved edition · "+date+" · Research captured "+captured:"No public-source edition available."}</p></header>
- <nav className="flex flex-wrap gap-4 text-sm">{[["morning-edition","The Daily"],["rocket-board","Rocket Board"],["asymmetry","Asymmetry Index"]].map(([path,label])=><Link key={path} className="text-primary underline" href={`/dashboard/${path}${date?"?date="+date:""}`}>{label}</Link>)}</nav>
+ <header className="border-b border-border pb-5">
+ <div className="flex flex-wrap items-center justify-between gap-3">
+   <p className="font-mono text-xs tracking-wider text-primary">WHITE 80 PRO</p>
+   {bookmark}
+ </div>
+ <h1 className="mt-3 font-display text-5xl sm:text-6xl">{mode==="daily"?"The Daily":mode==="rocket"?"Rocket Board":"Asymmetry Index"}</h1><p className="mt-2 text-sm text-foreground/70">{date?"Market session · "+date+" · Research captured "+captured:"No public-source edition available."}</p></header>
+ <nav aria-label="Research for this session" className="flex flex-wrap gap-4 text-sm">{[["morning-edition","The Daily"],["rocket-board","Rocket Board"],["asymmetry","Asymmetry Index"]].map(([path,label])=><Link key={path} className="text-primary underline" href={`/dashboard/${path}${date?"?date="+date:""}`}>{label}</Link>)}</nav>
  {mode==="daily"&&!!tape?.length&&<section className="space-y-3">
    <h2 className="text-2xl font-semibold">Premarket Pricing · Reported</h2>
    <p className="text-sm text-foreground/70">Figures cited in time-stamped coverage. These are reported snapshots, not direct exchange quotes.</p>

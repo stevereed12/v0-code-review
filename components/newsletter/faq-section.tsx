@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { DELIVERY, NEWSLETTER } from "@/lib/newsletter"
 
 const QUESTIONS = [
@@ -12,7 +13,13 @@ const QUESTIONS = [
   {q:"Are live prices and numeric rankings included?",a:"The Daily includes premarket pricing, with sources and timestamps. We don't provide live, streaming quotes, and Rocket Board and Asymmetry don't currently have numeric rankings or index scores. Rocket Board offers qualitative issuer research, and Asymmetry is a hypothetical scenario lab."},
   {
     q: "Can I cancel?",
-    a: `Yes, anytime, from Manage account on white80.io. Cancel during the ${NEWSLETTER.trialDays}-day trial and you won't be charged. Cancel after and you keep access through the end of your billing period.`,
+    a: (
+      <>
+        Open <Link href="/account" prefetch={false} className="font-semibold text-foreground underline underline-offset-4">My account</Link>,
+        choose Cancel membership and confirm. Cancel during the {NEWSLETTER.trialDays}-day trial to avoid a first charge.
+        Paid members keep access through the end of the current billing period.
+      </>
+    ),
   },
   {
     q: "How do I unsubscribe from the emails?",

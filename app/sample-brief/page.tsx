@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { Visitor } from "@/components/newsletter/visitor"
 import { SiteHeader } from "@/components/newsletter/site-header"
 import { SampleBriefStickyCta } from "@/components/newsletter/sample-brief-sticky-cta"
 import { SiteFooter } from "@/components/white80/site-footer"
@@ -97,12 +98,12 @@ export default function SampleBriefPage() {
             {" · "}Archived sample · {SAMPLE_BRIEF.capturedLabel} · Not live quotes
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <TrialCta id="sample-brief-hero-cta" />
+            <Visitor member={<Link href="/dashboard/morning-edition" className="font-semibold underline">Open The Daily</Link>}><TrialCta id="sample-brief-hero-cta" /></Visitor>
             <a className={secondary} href="#brief">
               Jump to the brief
             </a>
           </div>
-          <p className="text-sm text-muted-foreground">{priceLine} Card required at checkout. Nothing is charged for {NEWSLETTER.trialDays} days.</p>
+          <Visitor><p className="text-sm text-muted-foreground">{priceLine} Card required at checkout. Nothing is charged for {NEWSLETTER.trialDays} days.</p></Visitor>
           <Disclaimer compact />
         </header>
 
@@ -237,7 +238,7 @@ export default function SampleBriefPage() {
           </section>
         </article>
 
-        <aside className="mt-8 rounded-2xl border border-border bg-card p-5 sm:p-7" aria-label="White 80 trial">
+        <Visitor><aside className="mt-8 rounded-2xl border border-border bg-card p-5 sm:p-7" aria-label="White 80 trial">
           <p className={eyebrow}>Full trading-day edition</p>
           <h2 className="mt-2 text-2xl font-semibold">Get the next brief before the open.</h2>
           <p className={body}>
@@ -253,14 +254,14 @@ export default function SampleBriefPage() {
           <p className="mt-4 text-sm text-muted-foreground">
             {priceLine} Card required. Nothing is charged for {NEWSLETTER.trialDays} days.
           </p>
-        </aside>
+        </aside></Visitor>
 
         <div className="mt-6">
           <Disclaimer />
         </div>
       </main>
 
-      <SampleBriefStickyCta href="/#signup" label={trialCta} priceLine={priceLine} />
+      <Visitor><SampleBriefStickyCta href="/#signup" label={trialCta} priceLine={priceLine} /></Visitor>
 
       <div className="bg-[#0a0a0a] pb-32 sm:pb-0">
         <SiteFooter />
