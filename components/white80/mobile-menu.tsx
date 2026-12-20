@@ -34,7 +34,7 @@ const MENU_SECTIONS = [
       { name: "How It Works", href: "/#features", icon: FileText },
       { name: "Changelog", href: "/changelog", icon: History },
       { name: "Pricing", href: "/pricing", icon: DollarSign },
-      { name: "FAQ", href: "/faq", icon: HelpCircle },
+      { name: "FAQ", href: "/#faq", icon: HelpCircle },
       { name: "Contact", href: "/contact", icon: Mail },
       { name: "Privacy Policy", href: "/privacy", icon: Shield },
       { name: "Terms of Service", href: "/terms", icon: Scale },

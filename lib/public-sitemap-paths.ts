@@ -4,7 +4,9 @@ export const publicSitemapPaths: readonly string[] = [
   "/",
   "/research",
   "/the-tape-and-the-thesis",
-  "/faq",
+  "/privacy",
+  "/terms",
+  "/contact",
   SAMPLE_BRIEF_PATH,
   ...articles.map((article) => `/research/${article.slug}`),
 ]

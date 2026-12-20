@@ -38,16 +38,20 @@ test("public pages have their own titles, descriptions, and white80.io canonical
     assert.equal("robots" in page, false)
   }
   assert.equal(homeMetadata.alternates.canonical, SITE_ORIGIN + "/")
-  assert.equal(faqMetadata.alternates.canonical, SITE_ORIGIN + "/faq")
   assert.equal(authMetadata.login.alternates.canonical, SITE_ORIGIN + "/auth/login")
   assert.notEqual(privacyMetadata.title, homeMetadata.title)
   assert.notEqual(termsMetadata.description, homeMetadata.description)
 })
 
-test("sitemap includes the FAQ and stays on the public origin", () => {
-  assert.ok(publicSitemapPaths.includes("/faq"))
+test("sitemap drops the redirected FAQ, lists legal pages that exist on main, and stays on the public origin", () => {
+  assert.equal(publicSitemapPaths.includes("/faq"), false)
   assert.ok(publicSitemapPaths.includes("/"))
   assert.ok(publicSitemapPaths.includes("/research"))
+  assert.ok(publicSitemapPaths.includes("/privacy"))
+  assert.ok(publicSitemapPaths.includes("/terms"))
+  assert.ok(publicSitemapPaths.includes("/contact"))
+  // /disclaimer is added with the page in PR #28; listing it here would 404 on main.
+  assert.equal(publicSitemapPaths.includes("/disclaimer"), false)
   assert.equal(new Set(publicSitemapPaths).size, publicSitemapPaths.length)
   const sitemap = readFileSync("app/sitemap.ts", "utf8")
   assert.match(sitemap, /publicSitemapPaths/)
@@ -55,6 +59,40 @@ test("sitemap includes the FAQ and stays on the public origin", () => {
   for (const path of publicSitemapPaths) {
     assert.match(SITE_ORIGIN + path, /^https:\/\/www\.white80\.io\//)
   }
+})
+
+test("legacy FAQ route redirects to the homepage FAQ and no longer serves trading-tool copy", () => {
+  const faq = readFileSync("app/faq/page.tsx", "utf8")
+  assert.match(faq, /redirect\("\/#faq"\)/)
+  assert.doesNotMatch(faq, /Polygon|Anthropic|API key|Options Flow|7-day refund|PageHeader/i)
+  const header = readFileSync("components/newsletter/site-header.tsx", "utf8")
+  const footer = readFileSync("components/white80/site-footer.tsx", "utf8")
+  assert.match(header, /\/#faq/)
+  assert.match(footer, /\/#faq/)
+})
+
+test("next config sets clickjacking, MIME, referrer, and CSP headers", () => {
+  const config = readFileSync("next.config.mjs", "utf8")
+  assert.match(config, /X-Frame-Options/)
+  assert.match(config, /DENY/)
+  assert.match(config, /X-Content-Type-Options/)
+  assert.match(config, /nosniff/)
+  assert.match(config, /Referrer-Policy/)
+  assert.match(config, /strict-origin-when-cross-origin/)
+  assert.match(config, /Content-Security-Policy/)
+  assert.match(config, /js\.stripe\.com/)
+  assert.match(config, /supabase\.co/)
+  assert.match(config, /va\.vercel-scripts\.com/)
+  assert.match(config, /unsafe-inline/)
+})
+
+test("favicon.ico is generated from the existing site icon", () => {
+  const icon = readFileSync("app/favicon.ico")
+  assert.ok(icon.length > 0)
+  assert.equal(icon[0], 0)
+  assert.equal(icon[1], 0)
+  assert.equal(icon[2], 1)
+  assert.equal(icon[3], 0)
 })
 
 test("viewport does not cap pinch zoom", () => {

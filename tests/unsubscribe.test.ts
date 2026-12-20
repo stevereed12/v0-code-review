@@ -127,7 +127,7 @@ test("suppression list requires a 32-character bearer compared in constant time"
 
 test("footer and FAQ mention unsubscribe and the postal line is env-only", () => {
   const footer = readFileSync("components/white80/site-footer.tsx", "utf8")
-  const faq = readFileSync("app/faq/page.tsx", "utf8") + readFileSync("components/newsletter/faq-section.tsx", "utf8")
+  const faq = readFileSync("components/newsletter/faq-section.tsx", "utf8")
   assert.match(footer, /postalAddressFromEnv\(process\.env\.WHITE80_POSTAL_ADDRESS\)/)
   assert.match(footer, /unsubscribe/i)
   assert.doesNotMatch(footer, /set WHITE80_POSTAL_ADDRESS/)
