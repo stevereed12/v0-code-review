@@ -20,7 +20,7 @@
   --secondary: #1e1e19;
   --secondary-foreground: #f4f0e6;
   --muted: #1e1e19;
-  --muted-foreground: #6e6a5e;
+  --muted-foreground: #b3b3a9;
   --accent: #c8ff00;
   --accent-foreground: #0a0a0a;
   --destructive: #f87171;
@@ -53,9 +53,11 @@
   --move-row-tint: 10%;
 }
 
-/* Bright theme scoped to the public newsletter landing page.
+/* Bright theme scoped to the public sample edition.
    The app dashboard keeps the dark terminal palette above. */
 .landing {
+  background-color: var(--background);
+  color: var(--foreground);
   --background: #fafaf7;
   --foreground: #14161a;
   --card: #ffffff;
@@ -98,7 +100,7 @@
   --secondary: #1e1e19;
   --secondary-foreground: #f4f0e6;
   --muted: #1e1e19;
-  --muted-foreground: #6e6a5e;
+  --muted-foreground: #b3b3a9;
   --accent: #c8ff00;
   --accent-foreground: #0a0a0a;
   --destructive: #f87171;

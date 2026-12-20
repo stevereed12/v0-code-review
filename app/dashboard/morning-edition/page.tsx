@@ -1,8 +1,9 @@
+import { EditionBookmark } from "@/components/archive/edition-bookmark"
 import { ResearchView } from "@/components/research-edition"
 import { getResearchEdition } from "@/lib/morning-edition-data"
 import type { Metadata } from "next"
 import Link from "next/link"
-import { getRocketEdition, requireMorningMembership } from "@/lib/morning-edition-data"
+import { getRocketEdition, requireMorningMember } from "@/lib/morning-edition-data"
 import { parseSession } from "@/lib/rocket-board"
 
 export const metadata: Metadata = {
@@ -18,12 +19,12 @@ const pct = (value: number) => `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`
 export default async function MorningEditionPage({
   searchParams,
 }: { searchParams: Promise<{ date?: string | string[] }> }) {
-  const admin = await requireMorningMembership("/dashboard/morning-edition")
+  const { admin, userId } = await requireMorningMember("/dashboard/morning-edition")
   const requested = (await searchParams).date
   const date = parseSession(requested)
   if(process.env.WHITE80_UNIFIED_MEMBER_HOME==="1"){
     const ed=(requested===undefined||date)?await getResearchEdition(admin,date??undefined).catch(()=>null):null
-    return <ResearchView mode="daily" edition={ed}/>
+    return <ResearchView mode="daily" edition={ed} bookmark={ed ? <EditionBookmark date={ed.sessionDate} userId={userId} /> : null} />
   }
   const result = requested === undefined || date
     ? await getRocketEdition(admin, date ?? undefined).then((edition) => ({ edition, unavailable: false }))
@@ -34,6 +35,7 @@ export default async function MorningEditionPage({
     <main className="mx-auto max-w-5xl space-y-8 px-5 py-10 md:py-16">
       <header className="border-b border-border pb-6">
         <Link href="/account" className="text-sm font-medium text-primary">White80 Pro</Link>
+        {edition && <EditionBookmark date={edition.sessionDate} userId={userId} />}
         <h1 className="mt-2 text-4xl font-semibold tracking-tight">Morning Edition</h1>
         {edition && <p className="mt-2 text-sm text-muted-foreground">
           Market session {edition.sessionDate} · Data captured {dateFormat.format(new Date(edition.capturedAt))} PT

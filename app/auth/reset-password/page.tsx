@@ -47,7 +47,7 @@ function ResetPasswordContent() {
     } else {
       setDone(true)
       setTimeout(() => {
-        router.push("/dashboard")
+        router.push("/account")
         router.refresh()
       }, 1500)
     }
@@ -97,7 +97,7 @@ function ResetPasswordContent() {
             ) : (
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                 <div>
-                  <label htmlFor="password" className="block font-mono text-[10px] tracking-wider text-[#6e6a5e] mb-2">
+                  <label htmlFor="password" className="block font-mono text-xs tracking-wider text-[#b2afa5] mb-2">
                     NEW PASSWORD
                   </label>
                   <input
@@ -113,7 +113,7 @@ function ResetPasswordContent() {
                 </div>
 
                 <div>
-                  <label htmlFor="confirm" className="block font-mono text-[10px] tracking-wider text-[#6e6a5e] mb-2">
+                  <label htmlFor="confirm" className="block font-mono text-xs tracking-wider text-[#b2afa5] mb-2">
                     CONFIRM PASSWORD
                   </label>
                   <input

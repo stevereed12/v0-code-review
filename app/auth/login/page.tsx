@@ -52,7 +52,7 @@ function LoginPageContent() {
       setLoading(false)
     } else {
       const next = new URLSearchParams(window.location.search).get("next")
-      const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard"
+      const safeNext = next && next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/account"
       router.push(safeNext)
       router.refresh()
     }
@@ -84,7 +84,7 @@ function LoginPageContent() {
           {existingSession && (
             <div className="bg-[#262620] border border-[#c8ff00]/30 rounded-lg p-4 mb-4">
               <p className="text-[#f4f0e6] font-mono text-sm mb-3">
-                You&apos;re currently signed in to another account.
+                You&apos;re signed in. <Link href="/account" className="text-[#c8ff00] underline">Open my account</Link> or switch accounts.
               </p>
               <button
                 onClick={handleSignOut}
@@ -101,14 +101,14 @@ function LoginPageContent() {
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className="block font-mono text-[10px] tracking-wider text-[#6e6a5e] mb-2">
+                <label htmlFor="login-email" className="block font-mono text-xs tracking-wider text-[#b2afa5] mb-2">
                   EMAIL
                 </label>
                 <input
-                  type="email"
+                  id="login-email" name="email" autoComplete="username" type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-[#0a0a0a] border border-[#262620] rounded px-3 py-2.5 text-white font-mono text-sm focus:outline-none focus:border-[#c8ff00]/50"
+                  className="w-full bg-[#0a0a0a] border border-[#262620] rounded px-3 py-2.5 text-white text-base focus:outline-none focus:border-[#c8ff00]/50"
                   placeholder="you@example.com"
                   required
                 />
@@ -116,28 +116,28 @@ function LoginPageContent() {
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="block font-mono text-[10px] tracking-wider text-[#6e6a5e]">
+                  <label htmlFor="login-password" className="block font-mono text-xs tracking-wider text-[#b2afa5]">
                     PASSWORD
                   </label>
                   <Link
                     href="/auth/forgot-password"
-                    className="font-mono text-[10px] text-[#6e6a5e] hover:text-[#c8ff00] transition-colors"
+                    className="font-mono text-xs text-[#b2afa5] hover:text-[#c8ff00] transition-colors"
                   >
                     Forgot password?
                   </Link>
                 </div>
                 <input
-                  type="password"
+                  id="login-password" name="password" autoComplete="current-password" type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-[#0a0a0a] border border-[#262620] rounded px-3 py-2.5 text-white font-mono text-sm focus:outline-none focus:border-[#c8ff00]/50"
+                  className="w-full bg-[#0a0a0a] border border-[#262620] rounded px-3 py-2.5 text-white text-base focus:outline-none focus:border-[#c8ff00]/50"
                   placeholder="••••••••"
                   required
                 />
               </div>
 
               {error && (
-                <div className="bg-[#f87171]/10 border border-[#f87171]/30 rounded px-3 py-2 text-[#f87171] font-mono text-xs">
+                <div role="alert" className="bg-[#f87171]/10 border border-[#f87171]/30 rounded px-3 py-2 text-[#f87171] font-mono text-xs">
                   {error}
                 </div>
               )}
@@ -152,10 +152,10 @@ function LoginPageContent() {
             </form>
 
             <div className="mt-6 pt-6 border-t border-[#262620] text-center">
-              <p className="text-[#6e6a5e] font-mono text-xs">
-                Don&apos;t have an account?{" "}
-                <Link href="/auth/signup" className="text-[#c8ff00] hover:underline">
-                  Sign up
+              <p className="text-[#b2afa5] font-mono text-xs">
+                Subscribed at checkout? Use the same email here.{" "}
+                <Link href="/contact" className="text-[#c8ff00] hover:underline">
+                  Get help
                 </Link>
               </p>
             </div>

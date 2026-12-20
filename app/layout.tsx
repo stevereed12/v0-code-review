@@ -3,6 +3,7 @@ import { Bebas_Neue, DM_Mono, DM_Sans } from 'next/font/google'
 import { GrowthAnalytics } from '@/components/newsletter/growth-analytics'
 import { SITE_ORIGIN } from '@/lib/growth'
 import { HOME_DESCRIPTION, HOME_TITLE } from '@/lib/public-metadata'
+import { SessionNavigation } from '@/components/newsletter/visitor'
 import './globals.css'
 
 const bebasNeue = Bebas_Neue({
@@ -65,7 +66,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${bebasNeue.variable} ${dmMono.variable} ${dmSans.variable} bg-background`}>
       <body className="font-sans antialiased bg-background text-foreground">
-        {children}
+        <SessionNavigation>{children}</SessionNavigation>
         <GrowthAnalytics />
       </body>
     </html>
