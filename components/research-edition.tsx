@@ -132,7 +132,7 @@ export function ResearchView({edition,mode,bookmark}:{edition:ResearchEdition|nu
    {reportedRows(tape)}
  </section>}
  {mode==="asymmetry"&&<><details open className="rounded-xl border border-border p-5"><summary className="font-semibold cursor-pointer">Understanding asymmetry · Quick guide</summary><p className="mt-3">A potential gain compared with a potential loss. An upside of 40% against downside of 10% is 4:1 reward-to-risk. Consider probabilities, horizon, and thesis invalidation. A scenario is not a maximum loss or forecast.</p></details><p className="rounded border border-border p-4 text-foreground/75">{quant?"Market index and equity scenarios are not scored. A consensus target comparison is not a scenario or forecast.":"Market index and numerical equity scenarios are not scored: no licensed reference prices or calibrated inputs."}</p></>}
- {mode==="rocket"&&!hasScreen&&<p className="rounded border border-border p-4 text-foreground/75">This edition uses a qualitative catalyst watchlist. {quant?"Each quote includes its source and observation time.":"Price and volume data are unavailable."}</p>}}
+ {mode==="rocket"&&!hasScreen&&<p className="rounded border border-border p-4 text-foreground/75">This edition uses a qualitative catalyst watchlist. {quant?"Each quote includes its source and observation time.":"Price and volume data are unavailable."}</p>}
  {mode==="daily"&&brief&&<>
    {stories("Executive Brief",[brief.executive])}
    {data.limitations.filter(isPricingUnavailable).map(s=><p key={s} className="rounded-lg border border-border bg-card px-4 py-3 text-sm font-semibold">{s}</p>)}
