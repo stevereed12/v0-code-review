@@ -43,7 +43,7 @@ export function campaignLink(path:string,source:typeof sources[number],campaign:
  const url=new URL(path,SITE_ORIGIN);url.searchParams.set("utm_source",source);url.searchParams.set("utm_medium",["podcast","spotify","apple-podcasts"].includes(source)?"podcast":source==="creator"?"partner":source==="white80-email"?"email":source==="search"?"organic-search":source==="referral"?"referral":"organic-social");url.searchParams.set("utm_campaign",campaign);return url.href
 }
 export const sampleDistribution = {
-  x: "Dec. 8 premarket: Nasdaq-100 futures +0.44%, but Tesla was still sliding. An index bounce and a company-specific selloff can tell very different stories. See how we separate price, catalyst, and what would change the read. Free sample: " + campaignLink(SAMPLE_BRIEF_PATH, "x"),
+  x: "How much of a power auction win ends up in earnings? Inside the Dec. 23 White 80 Brief, we compare Vistra and Constellation and break down four Top Plays, including the risks that could change our view. Read the sample: " + campaignLink(SAMPLE_BRIEF_PATH, "x"),
   podcast: campaignLink(SAMPLE_BRIEF_PATH, "podcast"),
   referral: campaignLink(SAMPLE_BRIEF_PATH, "referral"),
 }
