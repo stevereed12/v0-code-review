@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { registerHooks } from "node:module"
 import { test } from "node:test"
-import { isPublicGrowthPage, organicSearchCampaign, readCampaign, readCampaignVisitId, readPlacement, SAMPLE_BRIEF_PATH, sampleDistribution, trialCampaignLink } from "../lib/growth.ts"
+import { arrivalCampaign, campaignLink, isPublicGrowthPage, organicSearchCampaign, readCampaign, readCampaignVisitId, readPlacement, SAMPLE_BRIEF_PATH, sampleDistribution, trialCampaignLink } from "../lib/growth.ts"
 import { firstPaidAt, scoreCohort, trialStartedAt } from "../scripts/growth-cohort.mjs"
 import { hasIsolatedPreviewDatabase, newsletterCheckoutKey, vercelPreviewOrigins } from "../lib/newsletter-checkout-config.ts"
 
@@ -180,4 +180,34 @@ test("scorecard links only matching visits, dedupes trials and payer identities,
   assert.equal(totals.visitorToTrialPercent, 50)
   assert.equal(channels.find(row => row.source === "x").paidCustomers, 0)
   assert.equal(channels.find(row => row.source === "unattributed").maturedTrialToPaidPercent, null)
+})
+
+test("social domains are attributed without retaining the referrer path, identifiers or a guessed campaign", () => {
+  for(const [host,source] of [["l.instagram.com","instagram"],["m.facebook.com","facebook"],["tiktok.com","tiktok"],["www.youtube.com","youtube"]]) {
+    assert.deepEqual(arrivalCampaign(new URLSearchParams(),"https://"+host+"/private?user=xyz"),{utm_source:source,utm_medium:"referral"})
+  }
+  for(const ref of ["https://instagram.com.example.net","https://fakefacebook.com","ftp://tiktok.com","bad",""]) {
+    assert.equal(arrivalCampaign(new URLSearchParams(),ref),null)
+  }
+  assert.deepEqual(arrivalCampaign(new URLSearchParams("utm_source=x"),"https://facebook.com"),{utm_source:"x"})
+  assert.deepEqual(arrivalCampaign(new URLSearchParams(),"https://www.google.com/search?q=hidden"),{utm_source:"search",utm_medium:"organic-search"})
+})
+
+test("sample links preserve platform and visit ID through mock checkout and its subscription", async () => {
+  for(const source of ["instagram","facebook","tiktok","youtube"]) {
+    const link=new URL(campaignLink(SAMPLE_BRIEF_PATH,source))
+    const campaign=arrivalCampaign(link.searchParams,"")
+    assert.deepEqual(campaign,{utm_source:source,utm_medium:"organic-social",utm_campaign:"first-100"})
+    assert.equal(link.pathname,"/sample-brief")
+    assert.equal((await POST(visitRequest({id:visitId,...campaign}))).status,204)
+    assert.equal(globalThis.visitWrite.row.source,source)
+    const form=new FormData()
+    for(const [key,value] of Object.entries({...campaign,email:"visitor@example.test",placement:"sample-brief",campaign_visit_id:visitId})) form.set(key,value)
+    assert.equal((await startNewsletterCheckout({status:"idle"},form)).status,"ready")
+    for(const data of [globalThis.checkoutPayload.metadata,globalThis.checkoutPayload.subscription_data.metadata]) {
+      assert.equal(data.utm_source,source)
+      assert.equal(data.campaign_visit_id,visitId)
+      assert.equal(data.utm_campaign,"first-100")
+    }
+  }
 })

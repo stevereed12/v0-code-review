@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { Analytics, type BeforeSendEvent } from "@vercel/analytics/next"
 import { track } from "@vercel/analytics"
-import { isPublicGrowthPage, organicSearchCampaign, readCampaign, readCampaignVisitId, type Campaign } from "@/lib/growth"
+import { isPublicGrowthPage, arrivalCampaign, readCampaign, readCampaignVisitId, type Campaign } from "@/lib/growth"
 
 const CAMPAIGN_KEY = "white80-campaign"
 const PLACEMENT_KEY = "white80-trial-placement"
@@ -15,7 +15,7 @@ let pendingVisit: string | null = null
 
 export function getCampaign(): Campaign | null {
   const params = new URLSearchParams(window.location.search)
-  const current = readCampaign((key) => params.get(key)) ?? organicSearchCampaign(document.referrer)
+  const current = arrivalCampaign(params, document.referrer)
   try {
     const stored = JSON.parse(sessionStorage.getItem(CAMPAIGN_KEY) ?? "null")
     const saved = readCampaign((key) => stored?.[key])

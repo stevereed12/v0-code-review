@@ -3,7 +3,7 @@ export const SAMPLE_BRIEF_PATH="/sample-brief"
 export const X_HANDLE="whiteeightyy"
 export const X_PROFILE="https://x.com/"+X_HANDLE
 export function xCompose(text:string){const url=new URL("https://x.com/intent/post");url.searchParams.set("text",text);return url.href}
-export const sources=["x","linkedin","youtube","spotify","apple-podcasts","podcast","white80-email","creator","reddit","search","referral"] as const
+export const sources=["x","linkedin","youtube","instagram","facebook","tiktok","spotify","apple-podcasts","podcast","white80-email","creator","reddit","search","referral"] as const
 export const campaigns=["first-100","the-tape-and-the-thesis","research-guide"] as const
 const mediums=["organic-social","podcast","email","partner","organic-search","referral"]
 const placements=["header","hero","pricing","research","podcast","signup","sample-brief"]
@@ -28,6 +28,25 @@ export function organicSearchCampaign(referrer: string): Campaign | null {
   } catch {}
   return null
 }
+// Save only the known platform. A referrer alone cannot distinguish paid and organic.
+export function arrivalCampaign(params: URLSearchParams, referrer: string): Campaign | null {
+  const explicit = readCampaign(key => params.get(key))
+  if (explicit) return explicit
+  const search = organicSearchCampaign(referrer)
+  if (search) return search
+  try {
+    const url = new URL(referrer)
+    if (!["https:", "http:"].includes(url.protocol)) return null
+    for (const network of ["instagram", "facebook", "tiktok", "youtube"]) {
+      const domain = network + ".com"
+      if (url.hostname === domain || url.hostname.endsWith("." + domain)) {
+        return { utm_source: network, utm_medium: "referral" }
+      }
+    }
+  } catch {}
+  return null
+}
+
 export function isPublicGrowthPage(pathname: string) {
   return pathname === "/" || pathname === "/research" || pathname.startsWith("/research/") ||
     pathname === "/the-tape-and-the-thesis" || pathname === "/pricing" || pathname === SAMPLE_BRIEF_PATH
