@@ -36,3 +36,17 @@ test("event source, URL, session and symbols must agree",()=>{
   for(const patch of [{source:"SEC EDGAR"},{symbols:["BE"]},{date:"2026-12-25"},{title:"<script>"},{url:"https://evil.example/"}])
     assert.equal(gridSchema.safeParse({...grid,events:[{...e,...patch}]}).success,false)
 })
+
+test("daily plays require matching issuer evidence, a sourced price and bounded text",()=>{
+  const g=testSection()
+  g.events=[{symbols:["GEV"],date:"2026-12-23",source:"SEC EDGAR",angle:"order",title:"Order confirmed",watch:"Watch timing",url:"https://www.sec.gov/Archives/edgar/data/1234/000114036126048913/test.htm"}]
+  const play={symbol:"GEV",evidence:0,label:"Order",why:"Order visibility",confirm:"Items shipped",risk:"Delays"}
+  g.daily={pulse:"Quiet",plays:[play]}
+  assert.equal(gridSchema.safeParse(g).success,false)
+  g.rows[0]={symbol:"GEV",price:"$10.00",session:"Prior close",refs:[{label:"Yahoo close 2026-12-23",url:"https://query1.finance.yahoo.com/v8/finance/chart/GEV"}],change:""}
+  assert.ok(gridSchema.safeParse(g).success)
+  for(const d of [{focus:3},{plays:[play,play]},{plays:[{...play,evidence:1}]},{plays:[{...play,risk:"<script>"}]}])
+    assert.equal(gridSchema.safeParse({...g,daily:{...g.daily,...d}}).success,false)
+  g.events[0].symbols=["VST"]
+  assert.equal(gridSchema.safeParse(g).success,false)
+})
