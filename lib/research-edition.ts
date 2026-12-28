@@ -114,24 +114,34 @@ export const researchEditionSchema=z.object({schemaVersion:z.literal(1),editionI
       [f.catalysts,f.rotation].every(rows=>unique(rows.map(s=>s.title)))&&unique(f.signals.map(s=>s.ticker))&&
       b.secAnalysis.every(a=>!!a.whatToWatch)
   })
-  .refine(ed=>{
+  .superRefine((ed,ctx)=>{
     const rows=ed.research.brief?.pricing
-    if(!rows)return true
-    const unique=new Set(rows.map(r=>r.kind+"/"+r.symbol)).size===rows.length
+    if(!rows)return
+    const reject=(...path:(number|string)[])=>ctx.addIssue({
+      code:z.ZodIssueCode.custom,path:["research","brief",...path],message:"Invalid pricing observation",
+    })
     const captured=Date.parse(ed.research.brief?.pricingCapturedAt??ed.capturedAt),day=Date.parse(ed.sessionDate+"T00:00:00Z")
+    if(!Number.isFinite(captured)||captured<Date.parse(ed.capturedAt)||eastern.format(new Date(captured))!==ed.sessionDate)
+      return reject("pricingCapturedAt")
     const etClock=new Intl.DateTimeFormat("en-GB",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",hourCycle:"h23"})
-    return unique&&captured>=Date.parse(ed.capturedAt)&&eastern.format(new Date(captured))===ed.sessionDate&&rows.every(row=>{
+    const keys=new Set<string>()
+    rows.forEach((row,index)=>{
+      const key=row.kind+"/"+row.symbol
+      if(keys.has(key))reject("pricing",index,"symbol")
+      keys.add(key)
       if(row.kind==="treasury"||row.kind==="retail-fuel"){
         const age=(day-Date.parse(row.asOf+"T00:00:00Z"))/86_400_000
-        return age>=1&&age<=(row.kind==="treasury"?7:10)
+        if(!(age>=1&&age<=(row.kind==="treasury"?7:10)))reject("pricing",index,"asOf")
+        return
       }
       if(row.reference){
         const age=(day-Date.parse(row.reference.date+"T00:00:00Z"))/86_400_000
-        if(age<1||age>7)return false
+        if(!(age>=1&&age<=7))reject("pricing",index,"reference","date")
       }
       const seen=new Date(row.asOf)
-      return +seen<=captured&&captured-+seen<=30*60_000&&eastern.format(seen)===ed.sessionDate&&
-        (row.kind==="futures-trade"||(etClock.format(seen)>="04:00"&&etClock.format(seen)<"09:30"))
+      if(!(+seen<=captured&&captured-+seen<=30*60_000&&eastern.format(seen)===ed.sessionDate&&
+        (row.kind==="futures-trade"||(etClock.format(seen)>="04:00"&&etClock.format(seen)<"09:30"))))
+        reject("pricing",index,"asOf")
     })
   })
   .refine(ed=>{
@@ -146,7 +156,7 @@ export const researchEditionSchema=z.object({schemaVersion:z.literal(1),editionI
       const clock=new Intl.DateTimeFormat("en-GB",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(t)
       return clock>="04:00"&&clock<"09:30"&&+t<=capture&&capture-+t<=(early?150:90)*60_000&&eastern.format(t)===ed.sessionDate
     }))
-  })
+  },{path:["research","brief","reportedTape"]})
   .refine(ed=>{
     const b=ed.research.brief
     if(!b?.quant&&!b?.lastVerifiedMarket)return true // Existing archive rows keep their original validation.
@@ -173,7 +183,7 @@ export const researchEditionSchema=z.object({schemaVersion:z.literal(1),editionI
         (!r.reference||r.reference.date<snapshotDate))&&
       new Set(old.reportedTape.map(r=>r.symbol+"/"+r.unit)).size===old.reportedTape.length&&
       old.reportedTape.every(r=>r.evidence.every(e=>observedBy(e.reportedAt,cutoff)))
-  })
+  },{path:["research","brief"],message:"Invalid quantitative or archived evidence"})
 export const fullResearchEditionSchema=researchEditionSchema.refine(ed=>!!ed.research.brief&&ed.research.brief.secAnalysis.every(a=>!!a.whatToWatch))
 export const DATA_UNAVAILABLE="data unavailable"
 export function isDataUnavailable(value:unknown):boolean{

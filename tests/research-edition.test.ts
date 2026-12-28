@@ -181,3 +181,23 @@ test("an overnight futures print and quote session are accepted and labeled",()=
   rejected.research.brief.pricing.at(-1)!.session="globex"
   assert.equal(researchEditionSchema.safeParse(rejected).success,false)
 })
+
+test("Dec 28 regression: log the expired row path only and keep the 30-minute gate",async()=>{
+  const row={symbol:"SPY",label:"Private test value",value:501,kind:"premarket-trade",unit:"usd",
+    source:"Yahoo Finance",sourceUrl:yahooChart,session:"premarket",asOf:"2026-11-27T12:29:59.999Z"}
+  const edition=()=>withMarket({pricingCapturedAt:"2026-11-27T13:00:00.000Z",pricing:[row]})
+  const secret="offline".repeat(6)
+  const dep={secret,now:()=>new Date("2026-11-27T13:01Z"),insert:async()=>{throw Error("Unexpected insert")},existingHash:async()=>{throw Error("Unexpected read")}}
+  const request=()=>new Request("https://offline.invalid",{method:"PUT",headers:{authorization:"Bearer "+secret,"content-type":"application/json"},body:JSON.stringify(edition())})
+  const logs:unknown[]=[]
+  const log=console.error
+  try{
+    console.error=(...items)=>logs.push(items)
+    const result=await ingestMorningEdition(request(),dep,{validateOnly:true})
+    assert.equal(result.status,422)
+    assert.deepEqual(await result.json(),{error:"Invalid edition schema"})
+    assert.deepEqual(logs,[["Invalid edition schema",[{field:"research.brief.pricing.0.asOf",code:"custom"}]]])
+    row.asOf="2026-11-27T12:30:00.000Z"
+    assert.equal((await ingestMorningEdition(request(),dep,{validateOnly:true})).status,200)
+  }finally{console.error=log}
+})

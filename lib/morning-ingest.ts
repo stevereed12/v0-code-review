@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto"
 import { canonicalDigest } from "./morning-readback"
-import { fullResearchEditionSchema, storedEditionSchema } from "./research-edition"
+import { fullResearchEditionSchema, researchEditionSchema, storedEditionSchema } from "./research-edition"
 
 const maxBytes = 256 * 1024
 const digest = (s: string) => createHash("sha256").update(s).digest()
@@ -63,7 +63,14 @@ export async function ingestMorningEdition(request: Request, deps: IngestDepende
   // payload. The research schema lists those fields; do not strip unknown keys here.
   const parsed = storedEditionSchema.safeParse(body)
   if (!parsed.success) {
-    console.error("Invalid edition schema", editionIssues(parsed.error.issues))
+    // A union failure often has only a root "Invalid input" message. Inspect
+    // the research branch for diagnostics only. Never log values or raw errors.
+    const research = body && typeof body === "object" && "research" in body
+      ? researchEditionSchema.safeParse(body) : undefined
+    const issues = research && !research.success ? research.error.issues : parsed.error.issues
+    console.error("Invalid edition schema", issues.slice(0, 5).map(issue => ({
+      field: issue.path.join(".").slice(0, 120) || "edition", code: issue.code,
+    })))
     return reply({ error: "Invalid edition schema" }, 422)
   }
   const ed = parsed.data
