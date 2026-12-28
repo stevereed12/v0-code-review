@@ -1,3 +1,4 @@
+import { GridSection } from "./grid"
 import {DATA_UNAVAILABLE,emptySignalsNote,isDataUnavailable,isPricingUnavailable,marketSessionLabel,targetProviderLabel,type ResearchEdition,type TickerResearch} from "@/lib/research-edition"
 import {formatPercentMove,moveInkVar,readMove,verdictBorderVar,type MoveDirection} from "@/lib/move-readout"
 import Link from "next/link"
@@ -146,6 +147,7 @@ export function ResearchView({edition,mode,bookmark}:{edition:ResearchEdition|nu
    </section>}
    {stories(flagship?"Macro Pulse":"Market Intelligence",brief.market)}
    {flagship&&<>{stories("Top Catalysts",flagship.catalysts)}{stories("Sector Rotation",flagship.rotation)}</>}
+   {brief.grid&&<GridSection grid={brief.grid}/>}
  </>}
  {mode==="daily"&&flagship&&<section id="edition-verdict" className="border-l-4 pl-4" style={{borderLeftColor:verdictBorderVar(flagship.verdict.stance)}}><h2 className="text-2xl font-semibold">Verdict</h2><p className="mt-2 font-semibold">{flagship.verdict.stance}</p><p className="mt-2">{flagship.verdict.call.summary}</p><p className="mt-2"><strong>What flips the call</strong> {flagship.verdict.flip}</p>{sources(flagship.verdict.call.sources)}</section>}
  {mode==="daily"&&data&&data.cards.length>0&&<h2 className="text-2xl font-semibold">{flagship?"White80 Top Plays · Rocket Watchlist":"Rocket Watchlist"}</h2>}

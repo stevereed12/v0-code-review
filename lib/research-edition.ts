@@ -1,3 +1,4 @@
+import {gridSchema} from "./grid"
 import {z} from "zod"
 import {morningEditionSchema} from "./morning-edition"
 const date=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s=>{const d=new Date(s+"T12:00:00Z");return Number.isFinite(+d)&&d.toISOString().slice(0,10)===s})
@@ -86,6 +87,7 @@ const lastVerifiedMarket=z.object({
   hygiene:hygiene.optional(),
 }).strict()
 const brief=z.object({
+  grid:gridSchema.optional(),
   flagship:flagship.optional(),pricing:z.array(pricingRow).max(19).optional(),pricingCapturedAt:z.string().datetime().optional(),reportedTape:z.array(reportedMove).max(24).optional(),
   quant:z.array(tickerResearch).max(24).optional(),lastVerifiedMarket:lastVerifiedMarket.optional(),
   lateCaptureAt:z.string().datetime().optional(),hygiene:hygiene.optional(),
@@ -97,6 +99,7 @@ const eastern=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:
 export const researchEditionSchema=z.object({schemaVersion:z.literal(1),editionId:z.string(),sessionDate:date,capturedAt:z.string().datetime(),
   research:z.object({mode:z.literal("public-source"),stories:z.array(story).max(8),cards:z.array(card).max(8),filings:z.array(filing).max(16),limitations:z.array(z.string().min(1).max(240)).min(1).max(8),brief:brief.optional()}).strict()
 }).strict().refine(ed=>ed.editionId==="white80-"+ed.sessionDate&&eastern.format(new Date(ed.capturedAt))===ed.sessionDate&&!!(ed.research.stories.length||ed.research.cards.length||ed.research.filings.length)&&ed.research.filings.every(f=>f.date<=ed.sessionDate)&&new Set(ed.research.cards.map(c=>c.ticker)).size===ed.research.cards.length&&ed.research.cards.every(c=>c.sources.every(s=>ed.research.filings.some(f=>f.ticker===c.ticker&&f.url===s.url))))
+  .refine(ed=>!ed.research.brief?.grid||eastern.format(new Date(ed.research.brief.grid.capturedAt))===ed.sessionDate)
   .refine(({research:r})=>!r.brief||(r.stories.length>0&&r.stories.length<=6&&r.stories.every(s=>fullStory.safeParse(s).success)&&r.cards.length>0&&r.cards.every(c=>c.why.trim().length>=25&&[c.bullCase,c.bearCase,c.invalidation].every(s=>s.trim().length>=20))&&new Set(r.brief.secAnalysis.map(a=>a.url)).size===r.brief.secAnalysis.length&&r.brief.secAnalysis.every(a=>r.filings.some(f=>f.url===a.url))))
   .refine(({research:r})=>{
     const b=r.brief,f=b?.flagship
